@@ -40,6 +40,12 @@ object AapsSpacing {
     val bgCircleSize = 126.dp
     val bgRingStrokeWidth = 8.dp
 
+    // BG card of the phone overview: the gauge shaped like a C
+    val bgGaugeSize = 156.dp
+    val bgGaugeStrokeWidth = 19.dp
+    val bgCardArrowSize = 48.dp
+    val bgCardArrowStrokeWidth = 7.dp
+
     // Trend arrow drawn next to a BG value
     val trendArrowSize = 20.dp
 
@@ -53,7 +59,7 @@ object AapsSpacing {
     val pumpFabRingStrokeWidth = 2.dp
 
     // Chip dimensions
-    val chipCornerRadius = 8.dp
+    val chipCornerRadius = 14.dp
     val chipHeight = 35.dp
     val chipIconSize = 24.dp
     val chipProgressHeight = 3.dp

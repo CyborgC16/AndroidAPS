@@ -5,8 +5,6 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -319,11 +317,6 @@ fun AapsTheme(
     val darkModeValue by preferences.observe(StringKey.GeneralDarkMode).collectAsState()
     val uiMode = UiMode.fromString(darkModeValue)
 
-    val lightColors = lightColorScheme()
-    val darkColors = darkColorScheme(
-        secondaryContainer = Color(0xFF635F6A)
-    )
-
     val isDark = when (uiMode) {
         UiMode.LIGHT  -> false
         UiMode.DARK   -> true
@@ -335,7 +328,7 @@ fun AapsTheme(
     // colorScheme.surface). Reactive — no activity recreate needed.
     SystemBarAppearance(isDark)
 
-    val scheme = if (isDark) darkColors else lightColors
+    val scheme = if (isDark) DarkAppColorScheme else LightAppColorScheme
     val profileViewerColors = if (isDark) DarkProfileHelperColors else LightProfileHelperColors
     val treatmentIconColors = if (isDark) DarkElementColors else LightElementColors
     val generalColors = if (isDark) DarkGeneralColors else LightGeneralColors
@@ -343,7 +336,7 @@ fun AapsTheme(
 
     // Scale typography up on tablets, as far as the room allows. Orientation-independent.
     val typographyScale = typographyScaleFor(smallestScreenWidthDp(), longestScreenSideDp())
-    val scaledMaterialTypography = remember(typographyScale) { Typography().withoutFontPadding().scaled(typographyScale) }
+    val scaledMaterialTypography = remember(typographyScale) { Typography().withAppFonts().withoutFontPadding().scaled(typographyScale) }
 
     CompositionLocalProvider(
         LocalProfileHelperColors provides profileViewerColors,
@@ -354,6 +347,7 @@ fun AapsTheme(
     ) {
         MaterialTheme(
             colorScheme = scheme,
+            shapes = AppShapes,
             typography = scaledMaterialTypography,
         ) {
             CompositionLocalProvider(

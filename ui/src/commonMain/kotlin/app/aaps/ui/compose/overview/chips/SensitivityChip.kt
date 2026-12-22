@@ -110,7 +110,7 @@ internal fun SensitivityChip(
     }
 }
 
-private fun selectSensIcon(ratio: Double, isEnabled: Boolean): ImageVector =
+internal fun selectSensIcon(ratio: Double, isEnabled: Boolean): ImageVector =
     if (isEnabled) {
         when {
             ratio > 1.0 -> IcAsAbove
@@ -125,7 +125,7 @@ private fun selectSensIcon(ratio: Double, isEnabled: Boolean): ImageVector =
         }
     }
 
-private fun selectIsfArrow(step: IsfStep): ImageVector =
+internal fun selectIsfArrow(step: IsfStep): ImageVector =
     when (step) {
         IsfStep.UP   -> IcArrowFortyfiveUp
         IsfStep.DOWN -> IcArrowFortyfiveDown
@@ -141,7 +141,7 @@ private fun selectIsfArrow(step: IsfStep): ImageVector =
  * every word available here would either be wrong ("Right") or borrowed from the glucose trend
  * vocabulary ("stable"), which is a different thing.
  */
-private fun selectIsfArrowLabel(step: IsfStep): TextRef? =
+internal fun selectIsfArrowLabel(step: IsfStep): TextRef? =
     when (step) {
         IsfStep.UP   -> CoreUiStrings.arrow_up
         IsfStep.DOWN -> CoreUiStrings.arrow_down

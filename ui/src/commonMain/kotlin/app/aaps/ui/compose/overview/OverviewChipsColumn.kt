@@ -93,8 +93,9 @@ fun OverviewChipsColumn(
     }
 }
 
+/** Running mode, profile, temp target and TBR: the chips that show a state, without the values. */
 @Composable
-private fun NarrowChips(
+internal fun NarrowChips(
     runningMode: RM.Mode?,
     runningModeText: String,
     runningModeRemaining: String,

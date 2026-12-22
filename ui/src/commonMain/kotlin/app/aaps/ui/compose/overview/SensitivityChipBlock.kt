@@ -17,14 +17,24 @@ fun SensitivityChipBlock(
     state: SensitivityUiState,
     modifier: Modifier = Modifier
 ) {
+    SensitivityDialogHost(state = state) { showDetails ->
+        SensitivityChip(state = state, onClick = showDetails, modifier = modifier)
+    }
+}
+
+/**
+ * Shows [content] with the action that opens the sensitivity details, and the dialog itself. Shows nothing
+ * when there is no sensitivity value.
+ */
+@Composable
+internal fun SensitivityDialogHost(
+    state: SensitivityUiState,
+    content: @Composable (showDetails: () -> Unit) -> Unit
+) {
     if (state.asText.isEmpty() && state.isfFrom.isEmpty()) return
 
     var showSensitivityDialog by remember { mutableStateOf(false) }
-    SensitivityChip(
-        state = state,
-        onClick = { if (state.dialogText.isNotEmpty()) showSensitivityDialog = true },
-        modifier = modifier
-    )
+    content { if (state.dialogText.isNotEmpty()) showSensitivityDialog = true }
     if (showSensitivityDialog) {
         OkCancelDialog(
             title = stringResource(CoreUiStrings.sensitivity),
