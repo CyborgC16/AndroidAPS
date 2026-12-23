@@ -55,8 +55,9 @@ class CatCurveTest {
 
     @Test
     fun higherValuesAreHigherAndStayOnTheScene() {
-        assertThat(sceneY(200f)).isLessThan(sceneY(100f))
-        assertThat(sceneY(20f)).isEqualTo(sceneY(40f))
-        assertThat(sceneY(500f)).isEqualTo(sceneY(340f))
+        val layout = SceneLayout.CARD
+        assertThat(layout.sceneY(200f)).isLessThan(layout.sceneY(100f))
+        assertThat(layout.sceneY(20f)).isEqualTo(layout.sceneY(40f))
+        assertThat(layout.sceneY(500f)).isEqualTo(layout.sceneY(340f))
     }
 }

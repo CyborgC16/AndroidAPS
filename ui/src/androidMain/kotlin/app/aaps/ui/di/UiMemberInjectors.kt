@@ -3,6 +3,7 @@ package app.aaps.ui.di
 import app.aaps.core.interfaces.di.FeatureMemberInjectors
 import app.aaps.ui.activities.ErrorActivity
 import app.aaps.ui.widget.BgGraphWidget
+import app.aaps.ui.widget.CatWidget
 import app.aaps.ui.widget.CompactBgWidget
 import app.aaps.ui.widget.GlucoseCircleWidget
 import app.aaps.ui.widget.SmallWidget
@@ -65,6 +66,12 @@ object UiMemberInjectors {
     @IntoMap
     @ClassKey(GlucoseCircleWidget::class)
     fun bindGlucoseCircleWidget(injector: MembersInjector<GlucoseCircleWidget>): MembersInjector<*> = injector
+
+    @Provides
+    @FeatureMemberInjectors
+    @IntoMap
+    @ClassKey(CatWidget::class)
+    fun bindCatWidget(injector: MembersInjector<CatWidget>): MembersInjector<*> = injector
 
     @Provides
     @FeatureMemberInjectors
