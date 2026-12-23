@@ -49,6 +49,7 @@ import app.aaps.core.ui.compose.preference.PreferenceSubScreenDef
 import app.aaps.core.ui.compose.stringResource
 import app.aaps.core.ui.compose.stringResourceOrNull
 import app.aaps.ui.compose.main.QuickWizardItem
+import app.aaps.ui.compose.mealPhoto.mealPhotoAvailable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -271,6 +272,17 @@ internal fun TreatmentSelectionContent(
                 disabledAlpha = disabledAlpha,
                 onDismiss = onDismiss,
                 onClick = { onNavigate(NavigationRequest.Element(ElementType.CARBS)) }
+            )
+        }
+
+        // Meal photo. It leads to the calculator, so it follows the calculator's switch.
+        if (showCalculator && mealPhotoAvailable) {
+            TreatmentItem(
+                elementType = ElementType.MEAL_PHOTO,
+                enabled = true,
+                disabledAlpha = disabledAlpha,
+                onDismiss = onDismiss,
+                onClick = { onNavigate(NavigationRequest.Element(ElementType.MEAL_PHOTO)) }
             )
         }
 

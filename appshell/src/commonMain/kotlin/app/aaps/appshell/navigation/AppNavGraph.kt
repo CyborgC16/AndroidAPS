@@ -89,6 +89,8 @@ import app.aaps.ui.compose.insulinManagement.InsulinManagementViewModel
 import app.aaps.ui.compose.maintenance.ImportSettingsScreen
 import app.aaps.ui.compose.maintenance.ImportSource
 import app.aaps.ui.compose.maintenance.ImportViewModel
+import app.aaps.ui.compose.mealPhoto.MealPhotoScreen
+import app.aaps.ui.compose.mealPhoto.MealPhotoViewModel
 import app.aaps.ui.compose.overview.chips.ChipsViewModel
 import app.aaps.ui.compose.preferences.AllPreferencesScreen
 import app.aaps.ui.compose.preferences.PreferenceScreenView
@@ -778,6 +780,22 @@ fun NavGraphBuilder.appNavGraph(
             onNavigateToWizard = { carbs, name ->
                 withProtection(ProtectionCheck.Protection.BOLUS) {
                     navController.navigate(AppRoute.WizardDialog.createRoute(carbs = carbs, notes = name))
+                }
+            }
+        )
+    }
+
+    composable(AppRoute.MealPhoto.route) {
+        val mealPhotoViewModel: MealPhotoViewModel = metroViewModel()
+        MealPhotoScreen(
+            viewModel = mealPhotoViewModel,
+            onNavigateBack = { navController.safePopBackStack() },
+            onNavigateToWizard = { carbs, notes ->
+                withProtection(ProtectionCheck.Protection.BOLUS) {
+                    // Without the photo screen below it: going back from the calculator must not offer the same meal again.
+                    navController.navigate(AppRoute.WizardDialog.createRoute(carbs = carbs, notes = notes)) {
+                        popUpTo(AppRoute.MealPhoto.route) { inclusive = true }
+                    }
                 }
             }
         )

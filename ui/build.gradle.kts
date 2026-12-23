@@ -91,6 +91,11 @@ kotlin {
                 implementation(libs.androidx.glance.appwidget)
                 implementation(libs.androidx.work.runtime)
                 implementation(libs.androidx.core)
+                // The photo of a meal. The same library :plugins:sync reads QR codes with.
+                implementation(libs.androidx.camera.camera2)
+                implementation(libs.androidx.camera.core)
+                implementation(libs.androidx.camera.lifecycle)
+                implementation(libs.androidx.camera.view)
 
                 // Ktor engine for this target. Replaces the direct OkHttp dependency the wiki search
                 // used before it was ported.
