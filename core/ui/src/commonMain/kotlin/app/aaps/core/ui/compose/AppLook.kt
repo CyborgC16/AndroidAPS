@@ -105,7 +105,8 @@ data class FilledColors(
 )
 
 /**
- * Fills of the BG card and the value tiles on the overview. They are the same in light and dark mode:
+ * Fills of the BG card and the value tiles on the overview, also used for insulin, carbs and neutral areas
+ * on the treatment screens. They are the same in light and dark mode:
  * each one brings its own text color, so it reads the same on both backgrounds.
  *
  * The three BG fills differ in lightness too, not only in hue, for people who see colors differently.

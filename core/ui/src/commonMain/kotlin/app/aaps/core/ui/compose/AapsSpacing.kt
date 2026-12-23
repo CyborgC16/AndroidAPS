@@ -46,6 +46,10 @@ object AapsSpacing {
     val bgCardArrowSize = 48.dp
     val bgCardArrowStrokeWidth = 7.dp
 
+    // Large filled button in a bottom sheet, and the colored box behind an icon in a list row
+    val sheetTileMinHeight = 112.dp
+    val iconBoxSize = 44.dp
+
     // Trend arrow drawn next to a BG value
     val trendArrowSize = 20.dp
 

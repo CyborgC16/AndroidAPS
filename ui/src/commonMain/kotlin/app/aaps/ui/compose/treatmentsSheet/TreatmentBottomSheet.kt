@@ -1,9 +1,13 @@
 package app.aaps.ui.compose.treatmentsSheet
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +23,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -28,13 +33,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.aaps.core.interfaces.navigation.ElementType
 import app.aaps.core.keys.interfaces.ElementVisibility
 import app.aaps.core.ui.CoreUiStrings
+import app.aaps.core.ui.compose.AapsSpacing
+import app.aaps.core.ui.compose.FilledColors
 import app.aaps.core.ui.compose.LocalClientRole
 import app.aaps.core.ui.compose.MasterOfflineBanner
-import app.aaps.core.ui.compose.TonalIcon
+import app.aaps.core.ui.compose.OverviewFills
 import app.aaps.core.ui.compose.consumeOverscroll
 import app.aaps.core.ui.compose.icons.IcBolus
 import app.aaps.core.ui.compose.icons.IcCarbs
@@ -134,8 +146,9 @@ internal fun TreatmentSelectionContent(
         ) {
             Text(
                 text = stringResource(CoreUiStrings.treatments),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             if (showSettingsIcon) {
@@ -160,129 +173,86 @@ internal fun TreatmentSelectionContent(
         // Explains offline vs. control-disabled; renders nothing when editing is enabled.
         MasterOfflineBanner(editingEnabled = editingEnabled)
 
-        val disabledAlpha = 0.38f
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AapsSpacing.medium),
+            modifier = Modifier.padding(horizontal = AapsSpacing.extraLarge)
+        ) {
+            if (showCalculator) {
+                CalculatorTile(
+                    onClick = {
+                        onDismiss()
+                        onNavigate(NavigationRequest.Element(ElementType.BOLUS_WIZARD))
+                    }
+                )
+            }
 
-        // QuickWizard entries (left out, with their divider, for a role below meal assistant)
-        val quickWizardShown = if (LocalClientRole.current.allows(ElementType.QUICK_WIZARD.role)) quickWizardItems else emptyList()
-        quickWizardShown.forEach { item ->
-            val itemEnabled = item.isEnabled && editingEnabled
-            val itemIcon = when (item.mode) {
-                1    -> IcBolus    // INSULIN
-                2    -> IcCarbs    // CARBS
-                else -> ElementType.QUICK_WIZARD.icon() // WIZARD
-            }
-            val itemColor = when (item.mode) {
-                1    -> ElementType.INSULIN.color()
-                2    -> ElementType.CARBS.color()
-                else -> ElementType.QUICK_WIZARD.color()
-            }
-            val supportingText = if (itemEnabled) item.detail
-            else item.disabledReason?.let { reason ->
-                if (item.detail != null) "${item.detail} — $reason" else reason
-            } ?: item.detail
-            ListItem(
-                headlineContent = {
-                    Text(
-                        text = item.buttonText,
-                        color = if (itemEnabled) itemColor
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-                    )
-                },
-                supportingContent = supportingText?.let {
-                    {
-                        Text(
-                            text = it,
-                            color = if (itemEnabled) MaterialTheme.colorScheme.onSurfaceVariant
-                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
+            // Not offered to a client whose role cannot use it: the master would refuse it.
+            val role = LocalClientRole.current
+            val elements = buildList {
+                if (showInsulin) add(ElementType.INSULIN)
+                if (showCarbs) add(ElementType.CARBS)
+                if (showTreatment) add(ElementType.TREATMENT)
+                if (showCalibration) add(ElementType.CALIBRATION)
+                if (showCgm) add(if (isDexcomSource) ElementType.CGM_DEX else ElementType.CGM_XDRIP)
+            }.filter { role.allows(it.role) }
+            if (elements.isNotEmpty()) {
+                RowGroup {
+                    elements.forEachIndexed { index, elementType ->
+                        if (index > 0) RowDivider()
+                        SheetRow(
+                            title = stringResourceOrNull(elementType.label()) ?: "",
+                            supportingText = stringResourceOrNull(elementType.description()),
+                            icon = elementType.icon(),
+                            iconColors = OverviewFills.sensitivity,
+                            enabled = elementType.isUsable(),
+                            onClick = {
+                                onDismiss()
+                                onNavigate(NavigationRequest.Element(elementType))
+                            }
                         )
                     }
-                },
-                leadingContent = {
-                    TonalIcon(
-                        icon = itemIcon,
-                        color = if (itemEnabled) itemColor
-                        else MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha),
-                        enabled = itemEnabled
-                    )
-                },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = if (itemEnabled) Modifier.clickable {
-                    onDismiss()
-                    onNavigate(NavigationRequest.QuickWizard(item.guid))
-                } else Modifier
-            )
-        }
+                }
+            }
 
-        // Divider between QuickWizard and other buttons
-        if (quickWizardShown.isNotEmpty()) {
-            HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
-        }
-
-        // CGM
-        if (showCgm) {
-            val cgmType = if (isDexcomSource) ElementType.CGM_DEX else ElementType.CGM_XDRIP
-            TreatmentItem(
-                elementType = cgmType,
-                enabled = true,
-                disabledAlpha = disabledAlpha,
-                onDismiss = onDismiss,
-                onClick = { onNavigate(NavigationRequest.Element(cgmType)) }
-            )
-        }
-
-        // Calibration
-        if (showCalibration) {
-            TreatmentItem(
-                elementType = ElementType.CALIBRATION,
-                enabled = true,
-                disabledAlpha = disabledAlpha,
-                onDismiss = onDismiss,
-                onClick = { onNavigate(NavigationRequest.Element(ElementType.CALIBRATION)) }
-            )
-        }
-
-        // Treatment
-        if (showTreatment) {
-            TreatmentItem(
-                elementType = ElementType.TREATMENT,
-                enabled = true,
-                disabledAlpha = disabledAlpha,
-                onDismiss = onDismiss,
-                onClick = { onNavigate(NavigationRequest.Element(ElementType.TREATMENT)) }
-            )
-        }
-
-        // Insulin
-        if (showInsulin) {
-            TreatmentItem(
-                elementType = ElementType.INSULIN,
-                enabled = true,
-                disabledAlpha = disabledAlpha,
-                onDismiss = onDismiss,
-                onClick = { onNavigate(NavigationRequest.Element(ElementType.INSULIN)) }
-            )
-        }
-
-        // Carbs
-        if (showCarbs) {
-            TreatmentItem(
-                elementType = ElementType.CARBS,
-                enabled = true,
-                disabledAlpha = disabledAlpha,
-                onDismiss = onDismiss,
-                onClick = { onNavigate(NavigationRequest.Element(ElementType.CARBS)) }
-            )
-        }
-
-        // Calculator
-        if (showCalculator) {
-            TreatmentItem(
-                elementType = ElementType.BOLUS_WIZARD,
-                enabled = true,
-                disabledAlpha = disabledAlpha,
-                onDismiss = onDismiss,
-                onClick = { onNavigate(NavigationRequest.Element(ElementType.BOLUS_WIZARD)) }
-            )
+            // QuickWizard entries (left out, with their title, for a role below meal assistant)
+            val quickWizardShown = if (role.allows(ElementType.QUICK_WIZARD.role)) quickWizardItems else emptyList()
+            if (quickWizardShown.isNotEmpty()) {
+                Text(
+                    text = stringResource(CoreUiStrings.quickwizard_managemnt),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .padding(start = AapsSpacing.medium, top = AapsSpacing.medium)
+                        .semantics { heading() }
+                )
+                RowGroup {
+                    quickWizardShown.forEachIndexed { index, item ->
+                        if (index > 0) RowDivider()
+                        val itemEnabled = item.isEnabled && editingEnabled
+                        SheetRow(
+                            title = item.buttonText,
+                            supportingText = if (itemEnabled) item.detail
+                            else item.disabledReason?.let { reason ->
+                                if (item.detail != null) "${item.detail} — $reason" else reason
+                            } ?: item.detail,
+                            icon = when (item.mode) {
+                                1    -> IcBolus    // INSULIN
+                                2    -> IcCarbs    // CARBS
+                                else -> ElementType.QUICK_WIZARD.icon() // WIZARD
+                            },
+                            iconColors = when (item.mode) {
+                                1    -> OverviewFills.iob
+                                else -> OverviewFills.cob
+                            },
+                            enabled = itemEnabled,
+                            onClick = {
+                                onDismiss()
+                                onNavigate(NavigationRequest.QuickWizard(item.guid))
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -314,51 +284,112 @@ internal fun TreatmentSettingsContent(
     )
 }
 
+/**
+ * True when the action can be used now. A relayed action (visible only to master/paired-client) is disabled
+ * when the master is unreachable or has remote control off. Local items (CGM, Calibration) stay enabled.
+ */
 @Composable
-private fun TreatmentItem(
-    elementType: ElementType,
-    enabled: Boolean,
-    disabledAlpha: Float,
-    onDismiss: () -> Unit,
-    onClick: () -> Unit
-) {
+private fun ElementType.isUsable(): Boolean =
+    masterEditingEnabled() || visibility != ElementVisibility.MASTER_OR_PAIRED_CLIENT
+
+/** The calculator, as one large filled button above the other actions. */
+@Composable
+private fun CalculatorTile(onClick: () -> Unit) {
+    val elementType = ElementType.BOLUS_WIZARD
     // Not offered to a client whose role cannot use it: the master would refuse it.
     if (!LocalClientRole.current.allows(elementType.role)) return
-    val color = elementType.color()
-    val desc = elementType.description()
-    // A relayed action (visible only to master/paired-client) is also DISABLED when the master is unreachable or
-    // has remote control off. Local items (CGM, Calibration) use the default ALWAYS visibility → stay enabled.
-    val effectiveEnabled = enabled &&
-        (masterEditingEnabled() || elementType.visibility != ElementVisibility.MASTER_OR_PAIRED_CLIENT)
+    val enabled = elementType.isUsable()
+    val colors = OverviewFills.iob
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.large,
+        color = if (enabled) colors.container else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (enabled) colors.content else MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = AapsSpacing.sheetTileMinHeight)
+    ) {
+        Column(
+            verticalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.padding(AapsSpacing.extraLarge)
+        ) {
+            Icon(imageVector = elementType.icon(), contentDescription = null)
+            Column(modifier = Modifier.padding(top = AapsSpacing.large)) {
+                Text(
+                    text = stringResourceOrNull(elementType.label()) ?: "",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                stringResourceOrNull(elementType.description())?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+/** Rounded card that holds a list of [SheetRow]. */
+@Composable
+private fun RowGroup(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(content = content)
+    }
+}
+
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.outlineVariant,
+        modifier = Modifier.padding(horizontal = AapsSpacing.extraLarge)
+    )
+}
+
+@Composable
+private fun SheetRow(
+    title: String,
+    supportingText: String?,
+    icon: ImageVector,
+    iconColors: FilledColors,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
     ListItem(
         headlineContent = {
             Text(
-                text = (stringResourceOrNull(elementType.label()) ?: ""),
-                color = if (effectiveEnabled) color
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
+                text = title,
+                fontWeight = FontWeight.Bold,
+                color = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = DISABLED_ALPHA)
             )
         },
-        supportingContent = if (desc != null) {
+        supportingContent = supportingText?.let {
             {
                 Text(
-                    text = stringResource(desc),
-                    color = if (effectiveEnabled) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
+                    text = it,
+                    color = if (enabled) scheme.onSurfaceVariant else scheme.onSurfaceVariant.copy(alpha = DISABLED_ALPHA)
                 )
             }
-        } else null,
-        leadingContent = {
-            TonalIcon(
-                icon = elementType.icon(),
-                color = if (effectiveEnabled) color
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha),
-                enabled = effectiveEnabled
-            )
         },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = if (effectiveEnabled) Modifier.clickable {
-            onDismiss()
-            onClick()
-        } else Modifier
+        leadingContent = {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = if (enabled) iconColors.container else scheme.surfaceVariant,
+                contentColor = if (enabled) iconColors.content else scheme.onSurface.copy(alpha = DISABLED_ALPHA),
+                modifier = Modifier.size(AapsSpacing.iconBoxSize)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(AapsSpacing.chipIconSize))
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = if (enabled) Modifier.clickable(onClick = onClick) else Modifier
     )
 }
+
+private const val DISABLED_ALPHA = 0.38f

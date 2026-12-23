@@ -8,7 +8,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import app.aaps.core.interfaces.navigation.ElementType
 import app.aaps.core.ui.compose.LocalConfig
+import app.aaps.core.ui.compose.navigation.NavigationRequest
+import app.aaps.ui.compose.main.QuickWizardItem
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Rule
@@ -69,5 +72,43 @@ class TreatmentSelectionContentTest {
         compose.onNodeWithText(treatmentsLabel).assertIsDisplayed()
         compose.onNodeWithContentDescription(settingsLabel).performClick()
         assertThat(settingsClicked).isTrue()
+    }
+
+    /** The large button and the rows below it open what they name, and a preset that cannot run does nothing. */
+    @Test
+    fun actionsOpenWhatTheyName() {
+        val opened = mutableListOf<NavigationRequest>()
+        compose.setContent {
+            CompositionLocalProvider(LocalConfig provides config) {
+                MaterialTheme {
+                    TreatmentSelectionContent(
+                        onDismiss = {},
+                        onNavigate = { opened.add(it) },
+                        quickWizardItems = listOf(
+                            QuickWizardItem(guid = "1", buttonText = "Meal", isEnabled = true),
+                            QuickWizardItem(guid = "2", buttonText = "Snack", disabledReason = "No insulin required")
+                        ),
+                        showCgm = false,
+                        showCalibration = true,
+                        showTreatment = false,
+                        showInsulin = false,
+                        showCarbs = false,
+                        showCalculator = true,
+                        isDexcomSource = false,
+                        showSettingsIcon = false,
+                        onSettingsClick = {}
+                    )
+                }
+            }
+        }
+        val ctx: Context = RuntimeEnvironment.getApplication()
+        compose.onNodeWithText(ctx.getString(CoreUiR.string.quickwizard_managemnt)).assertExists()
+        compose.onNodeWithText(ctx.getString(CoreUiR.string.boluswizard)).performClick()
+        compose.onNodeWithText("Meal").performClick()
+        compose.onNodeWithText("Snack").performClick()
+        assertThat(opened).containsExactly(
+            NavigationRequest.Element(ElementType.BOLUS_WIZARD),
+            NavigationRequest.QuickWizard("1")
+        ).inOrder()
     }
 }
