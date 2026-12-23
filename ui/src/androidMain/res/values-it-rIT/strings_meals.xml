@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian texts of the photo carb counter and the meal diary. They are not in strings.xml, because that file comes from Crowdin. -->
+<resources>
+    <string name="meal_photo_take">Scatta la foto</string>
+    <string name="meal_photo_camera_refused">Per fotografare il pasto serve la fotocamera.</string>
+    <string name="meal_photo_camera_failed">Non è possibile usare la fotocamera. Inserisci i carboidrati a mano nel calcolatore.</string>
+    <string name="meal_photo_privacy">La foto e la tua nota vanno all\'app Claude e al tuo account Claude. Fotografa solo il cibo.</string>
+    <string name="meal_photo_ready">Foto scattata. Un peso nella nota migliora la stima.</string>
+    <string name="meal_photo_note">Nota, per esempio: 80 g di pasta secca</string>
+    <string name="meal_photo_open_claude">Chiedi a Claude</string>
+    <string name="meal_photo_ask_again">Chiedi di nuovo</string>
+    <string name="meal_photo_new">Nuova foto</string>
+    <string name="meal_photo_steps">1. Invia il messaggio nell\'app Claude. Se il testo manca, incollalo.\n2. Copia tutta la risposta.\n3. Torna qui e incollala.</string>
+    <string name="meal_photo_paste">Incolla la risposta</string>
+    <string name="meal_photo_check">Questa è una stima e può essere sbagliata. Controlla ogni alimento e correggilo.</string>
+    <string name="meal_photo_food">Alimento</string>
+    <string name="meal_photo_portion">Porzione</string>
+    <string name="meal_photo_range">Stima IA: %1$d–%2$d g</string>
+    <string name="meal_photo_total">Totale: %1$d g</string>
+    <string name="meal_photo_total_range">Tra %1$d e %2$d g</string>
+    <string name="meal_photo_over_max">Il pasto ha %1$d g, più del tuo massimo di %2$d g. Correggi gli alimenti, oppure cambia il massimo nelle impostazioni di sicurezza.</string>
+    <string name="meal_photo_use">Usa %1$d g nel calcolatore</string>
+    <string name="meal_photo_error_no_app">Non è stato possibile aprire l\'app Claude con la foto. Controlla che sia installata.</string>
+    <string name="meal_photo_error_no_answer">Non c\'è nulla di copiato. Prima copia tutta la risposta nell\'app Claude.</string>
+    <string name="meal_photo_error_other_meal">La risposta copiata è vecchia. Copia la risposta al tuo ultimo messaggio.</string>
+    <string name="meal_photo_error_no_food">Claude non ha trovato nella foto alimenti con carboidrati.</string>
+    <string name="meal_photo_error_bad_answer">Non è stato possibile usare il testo copiato. Copia tutta la risposta, oppure chiedi di nuovo.</string>
+    <string name="meal_diary_empty">Qui non c\'è ancora niente. Quando confermi un pasto da una foto, si aggiunge da solo e resta su questo telefono.</string>
+    <string name="meal_diary_search">Cerca un piatto o un alimento</string>
+    <string name="meal_diary_not_found">Nessun pasto trovato</string>
+    <string name="meal_diary_curve">Glicemia nelle %1$d ore dopo</string>
+    <string name="meal_diary_curve_description">Curva della glicemia da 30 minuti prima del pasto a %1$d ore dopo</string>
+    <string name="meal_diary_no_readings">Nessuna lettura della glicemia per questo pasto.</string>
+    <string name="meal_diary_before">Al pasto</string>
+    <string name="meal_diary_highest">Massima</string>
+    <string name="meal_diary_lowest">Minima</string>
+    <string name="meal_diary_end">Alla fine</string>
+    <string name="meal_diary_carbs_entered">Carboidrati inseriti in queste ore: %1$d g</string>
+    <string name="meal_diary_other_reasons">Anche insulina, movimento e altro cibo cambiano la curva, non solo questo piatto.</string>
+    <string name="meal_diary_foods">In questo pasto</string>
+    <string name="meal_diary_portion">Porzione: %1$d g</string>
+    <string name="meal_diary_other_times">Altre volte con questo piatto</string>
+    <string name="meal_diary_rename">Nome del piatto</string>
+    <string name="meal_diary_rename_hint">I pasti con lo stesso nome vengono mostrati insieme.</string>
+    <string name="meal_diary_delete_message">Togliere dal diario questo pasto e la sua foto? I tuoi trattamenti restano come sono.</string>
+</resources>

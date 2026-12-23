@@ -6,6 +6,9 @@ interface MealPhotoShare {
     /** Keeps [jpeg] until the next photo, also when the system closes AAPS while the Claude app is open. */
     fun savePhoto(jpeg: ByteArray): Boolean
 
+    /** The kept photo, or null when there is none. */
+    fun photo(): ByteArray?
+
     /** Removes the kept photo. */
     fun deletePhoto()
 

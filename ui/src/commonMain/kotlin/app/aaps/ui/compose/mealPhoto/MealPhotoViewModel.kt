@@ -13,6 +13,9 @@ import app.aaps.core.interfaces.logging.AAPSLogger
 import app.aaps.core.interfaces.logging.LTag
 import app.aaps.core.interfaces.resources.TextRefValueRegistry
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.ui.compose.mealDiary.DiaryFood
+import app.aaps.ui.compose.mealDiary.DiaryMeal
+import app.aaps.ui.compose.mealDiary.MealDiary
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -42,6 +45,7 @@ class MealPhotoViewModel(
     @Assisted private val savedStateHandle: SavedStateHandle,
     private val photoShare: MealPhotoShare,
     private val recordStore: MealRecordStore,
+    private val diary: MealDiary,
     private val constraintChecker: ConstraintsChecker,
     private val dateUtil: DateUtil,
     private val aapsLogger: AAPSLogger
@@ -143,7 +147,7 @@ class MealPhotoViewModel(
         _uiState.update { state -> state.copy(foods = state.foods.map { if (it.id == id) change(it) else it }) }
 
     /**
-     * Keeps the meal for the learning that comes later and hands the carbs to [open], which opens the
+     * Keeps the meal in the diary and for the learning that comes later, and hands the carbs to [open], which opens the
      * bolus calculator. Does nothing while [MealPhotoUiState.canConfirm] is false.
      */
     fun confirm(open: (carbs: Int, notes: String) -> Unit) {
@@ -155,9 +159,22 @@ class MealPhotoViewModel(
             // The meal goes on without its record: only the learning misses it.
             if (!withContext(aapsIoDispatcher) { recordStore.append(record.toJsonLine()) })
                 aapsLogger.error(LTag.UI, "Meal photo: the meal could not be recorded")
+            if (!diary.add(diaryMeal(record), withContext(aapsIoDispatcher) { photoShare.photo() }))
+                aapsLogger.error(LTag.UI, "Meal photo: the meal could not be added to the diary")
             photoShare.deletePhoto()
             open(state.totalCarbs, notesFor(state.foods))
         }
+    }
+
+    private fun diaryMeal(record: MealRecord): DiaryMeal {
+        val foods = record.confirmed.map { DiaryFood(it.name.trim(), it.portionGrams, it.carbs) }
+        return DiaryMeal(
+            timestamp = record.timestamp,
+            dish = foods.map { it.name }.filter { it.isNotEmpty() }.joinToString(", "),
+            note = record.note,
+            carbs = record.confirmedCarbs,
+            foods = foods
+        )
     }
 
     /**

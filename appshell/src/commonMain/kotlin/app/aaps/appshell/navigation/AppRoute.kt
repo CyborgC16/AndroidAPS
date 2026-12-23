@@ -127,6 +127,7 @@ sealed class AppRoute(val route: String) {
 
     data object FoodManagement : AppRoute("food_management")
     data object MealPhoto : AppRoute("meal_photo")
+    data object MealDiary : AppRoute("meal_diary")
     data object SiteRotationManagement : AppRoute("siteRotationManagement")
     data object SetupWizard : AppRoute("setup_wizard")
     data object AuthorizedClients : AppRoute("authorized_clients")

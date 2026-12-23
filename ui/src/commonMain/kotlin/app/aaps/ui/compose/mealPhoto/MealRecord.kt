@@ -7,7 +7,7 @@ import kotlinx.serialization.json.putJsonArray
 
 /**
  * One meal: what the AI estimated and what the user confirmed. The next phases learn from the
- * difference. The photo is not kept.
+ * difference. The photo is not here but in the [app.aaps.ui.compose.mealDiary.MealDiary].
  *
  * Confirmed means that the carbs were handed to the bolus calculator. Whether a bolus followed is in
  * the treatments, not here.

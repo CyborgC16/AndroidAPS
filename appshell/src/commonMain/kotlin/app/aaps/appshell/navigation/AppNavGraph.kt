@@ -89,6 +89,8 @@ import app.aaps.ui.compose.insulinManagement.InsulinManagementViewModel
 import app.aaps.ui.compose.maintenance.ImportSettingsScreen
 import app.aaps.ui.compose.maintenance.ImportSource
 import app.aaps.ui.compose.maintenance.ImportViewModel
+import app.aaps.ui.compose.mealDiary.MealDiaryScreen
+import app.aaps.ui.compose.mealDiary.MealDiaryViewModel
 import app.aaps.ui.compose.mealPhoto.MealPhotoScreen
 import app.aaps.ui.compose.mealPhoto.MealPhotoViewModel
 import app.aaps.ui.compose.overview.chips.ChipsViewModel
@@ -799,6 +801,11 @@ fun NavGraphBuilder.appNavGraph(
                 }
             }
         )
+    }
+
+    composable(AppRoute.MealDiary.route) {
+        val mealDiaryViewModel: MealDiaryViewModel = metroViewModel()
+        MealDiaryScreen(viewModel = mealDiaryViewModel, onNavigateBack = { navController.safePopBackStack() })
     }
 
     composable(AppRoute.SiteRotationManagement.route) {

@@ -37,6 +37,8 @@ enum class ElementType(
      * bolus protection itself. Not searchable: it is not on every platform, and search cannot tell.
      */
     MEAL_PHOTO(category = ElementCategory.TREATMENT, visibility = ElementVisibility.MASTER_OR_PAIRED_CLIENT, role = ClientRole.MealAssistant),
+    /** The meals of the past. It only shows them, so any role may open it. Not searchable, as [MEAL_PHOTO]. */
+    MEAL_DIARY(category = ElementCategory.TREATMENT),
     QUICK_WIZARD(protection = ProtectionCheck.Protection.BOLUS, visibility = ElementVisibility.MASTER_OR_PAIRED_CLIENT, role = ClientRole.MealAssistant),
     TREATMENT(category = ElementCategory.TREATMENT, searchable = true, protection = ProtectionCheck.Protection.BOLUS, visibility = ElementVisibility.MASTER_OR_PAIRED_CLIENT, role = ClientRole.MealAssistant),
 
