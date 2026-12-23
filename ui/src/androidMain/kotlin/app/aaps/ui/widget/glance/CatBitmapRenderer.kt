@@ -129,9 +129,9 @@ internal class CatBitmapRenderer(context: Context) {
         private val lineHeight = word.size.height / density + 2 * CHIP_PADDING_VERTICAL
         private val wordWidth = word.size.width / density + 2 * CHIP_PADDING
 
-        // The line below the value drops the delta first and the word next. The time always stays, so an old picture can be told.
+        // The line below the value drops what does not fit: first the delta, then the word. Without the word the delta may fit again. The time always stays, so an old picture can be told.
         private val showWord = wordWidth + GAP + time.size.width / density <= width
-        private val showDelta = delta != null && showWord && wordWidth + 2 * GAP + (delta.size.width + time.size.width) / density <= width
+        private val showDelta = delta != null && (if (showWord) wordWidth + GAP else 0f) + GAP + (delta.size.width + time.size.width) / density <= width
 
         // The value is the most important part: it gets smaller only when it does not fit
         private var valueSize = maxValueSize

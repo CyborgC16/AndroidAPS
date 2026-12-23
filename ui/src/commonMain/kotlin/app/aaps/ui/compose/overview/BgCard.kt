@@ -216,7 +216,7 @@ internal fun BgRange.toMood(): CatMood = when (this) {
 
 internal fun BgRange.word(): TextRef = when (this) {
     BgRange.HIGH     -> CoreUiStrings.high
-    BgRange.IN_RANGE -> CoreUiStrings.in_range
+    BgRange.IN_RANGE -> UiStrings.cat_in_range
     BgRange.LOW      -> CoreUiStrings.low
 }
 

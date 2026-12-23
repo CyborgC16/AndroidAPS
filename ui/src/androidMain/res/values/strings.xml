@@ -17,6 +17,7 @@
     <string name="widget_bg_graph_description">AAPS BG graph</string>
     <string name="widget_glucose_circle_description">AAPS glucose circle</string>
     <string name="widget_compact_bg_description">AAPS BG + IOB + COB (compact)</string>
+    <string name="cat_in_range" comment="Short label beside the glucose value on the overview card and the kitten widget: the value is inside the target range">In range</string>
     <string name="widget_cat_description">AAPS glucose with kitten</string>
     <string name="widget_small_description">AAPS Small</string>
 
