@@ -45,12 +45,12 @@ fun ProfileChip(
 ) {
     val containerColor = when {
         isNoProfile -> MaterialTheme.colorScheme.errorContainer
-        isModified  -> AapsTheme.generalColors.inProgress.copy(alpha = 0.2f)
+        isModified  -> AapsTheme.generalColors.inProgress.copy(alpha = 0.3f)
         else        -> Color.Transparent
     }
     val contentColor = when {
         isNoProfile -> MaterialTheme.colorScheme.onErrorContainer
-        isModified  -> AapsTheme.generalColors.inProgress
+        isModified  -> MaterialTheme.colorScheme.onSurface
         else        -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val haptic = LocalHapticFeedback.current
