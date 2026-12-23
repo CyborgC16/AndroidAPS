@@ -9,6 +9,7 @@ import app.aaps.core.interfaces.maintenance.Maintenance
 import app.aaps.core.interfaces.utils.DateUtil
 import app.aaps.core.keys.LongNonKey
 import app.aaps.core.keys.interfaces.Preferences
+import app.aaps.implementation.alerts.PodChangeReminder
 import app.aaps.implementation.maintenance.PeriodicMaintenance.Companion.INTERVAL
 import app.aaps.implementation.maintenance.PeriodicMaintenance.Companion.MAX_CUTOFF_STEP
 import dev.zacsweers.metro.AppScope
@@ -55,7 +56,8 @@ class PeriodicMaintenance(
     private val persistenceLayer: PersistenceLayer,
     private val maintenance: Maintenance,
     private val preferences: Preferences,
-    private val dateUtil: DateUtil
+    private val dateUtil: DateUtil,
+    private val podChangeReminder: PodChangeReminder
 ) {
 
     /**
@@ -67,6 +69,7 @@ class PeriodicMaintenance(
         localAlertUtils.checkStaleBGAlert()
         maintenance.deleteLogs(KEEP_LOG_FILES)
         cleanupDatabase()
+        podChangeReminder.check()
     }
 
     /**

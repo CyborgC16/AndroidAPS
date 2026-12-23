@@ -9,6 +9,9 @@
     <string name="profile_set_ok_rounded" comment="%1$s=insulin per day the pump gives, %2$s=insulin per day in the profile. Example: 10.00 U, 10.12 U">Basal profile in pump updated. The pump rounds the basal to its own step: it gives %1$s per day instead of %2$s.</string>
     <string name="basal_reported_far_from_profile">The pump reports a basal far from the profile. AAPS keeps the profile basal. Check the basal rates in the pump.</string>
 
+    <string name="pod_change_early_night" comment="%1$s=day the pod expires, %2$s=time it expires, %3$s=day to change it, %4$s=latest time to change it. Example: Thursday, 03:10, Wednesday, 22:00">The pod expires on %1$s at about %2$s, and that is at night. The best time to change it is before %4$s on %3$s.</string>
+    <string name="pod_change_early_out" comment="%1$s=day the pod expires, %2$s=time it expires, %3$s=day to change it, %4$s=latest time to change it. Example: Thursday, 03:10, Wednesday, 22:00">The pod expires on %1$s at about %2$s, when you are usually out. The best time to change it is before %4$s on %3$s.</string>
+
     <!--       Stats -->
     <string name="carbs_short" comment="max 6 characters">Carbs</string>
 

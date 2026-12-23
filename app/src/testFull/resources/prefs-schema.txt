@@ -80,6 +80,7 @@ actual_basal_profile|MedtrumStringNonKey|true
 age|StringKey|true
 alarm_setting|MedtrumStringKey|true
 alert_override_dnd|BooleanKey|true
+alert_pod_change_early|BooleanKey|true
 allow_hardware_pump|BooleanNonKey|true
 always_use_shortavg|BooleanKey|true
 app_expiration_%s|LongComposedKey|true
@@ -395,6 +396,12 @@ patch_id|MedtrumLongNonKey|true
 patch_primed_flag|MedtrumBooleanNonKey|true
 patch_start_time|MedtrumLongNonKey|true
 patient_name|StringKey|true
+pod_change_night_from|IntKey|true
+pod_change_night_to|IntKey|true
+pod_change_out_days|IntKey|true
+pod_change_out_from|IntKey|true
+pod_change_out_to|IntKey|true
+pod_change_reminded_for|LongNonKey|false
 pp_ISF_weight|DoubleKey|true
 pref_medtronic_battery_type|MedtronicStringPreferenceKey|true
 pref_medtronic_bolus_delay|MedtronicIntPreferenceKey|true

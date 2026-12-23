@@ -46,5 +46,7 @@ enum class LongNonKey(
     LastVacuumRun("last_vacuum_run", 0L),
     /** End of the last week whose story was opened or closed on this phone, see `WeekStoryViewModel`. */
     WeekStorySeen("week_story_seen", 0L, exportable = false),
+    /** Time of the pod change the early reminder was shown for, so it comes once per pod. 0 when none was shown. */
+    PodChangeRemindedFor("pod_change_reminded_for", 0L, exportable = false),
 }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own Italian texts for the early pod change reminder. They are not from Crowdin, so strings.xml stays as it comes. -->
+<resources>
+    <string name="pref_title_alert_pod_change_early">Avvisami prima per cambiare l\'Omnipod 5</string>
+    <string name="pref_summary_alert_pod_change_early">Se il Pod scade di notte o mentre di solito sei fuori, AAPS ti avvisa prima, in un momento più comodo. Gli allarmi del Pod non cambiano.</string>
+    <string name="pref_title_pod_change_night_from">Inizio della notte (ora, 0–23)</string>
+    <string name="pref_title_pod_change_night_to">Fine della notte (ora, 0–23)</string>
+    <string name="pref_title_pod_change_out_days">Giorni in cui di solito sei fuori</string>
+    <string name="pref_title_pod_change_out_from">Fuori dalle (ora, 0–23)</string>
+    <string name="pref_title_pod_change_out_to">Rientro alle (ora, 0–23)</string>
+    <string name="pod_change_out_never">Mai</string>
+    <string name="pod_change_out_mon_fri">Da lunedì a venerdì</string>
+    <string name="pod_change_out_mon_sat">Da lunedì a sabato</string>
+    <string name="pod_change_out_every_day">Ogni giorno</string>
+</resources>
