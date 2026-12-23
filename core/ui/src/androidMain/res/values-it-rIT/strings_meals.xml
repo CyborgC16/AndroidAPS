@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian texts of the photo carb counter and the meal diary. They are not in strings.xml, because that file comes from Crowdin. -->
+<resources>
+    <string name="meal_photo">Foto del pasto</string>
+    <string name="meal_photo_desc">Stima i carboidrati da una foto</string>
+    <string name="meal_diary_desc">I pasti passati e com\'è andata la glicemia</string>
+</resources>
