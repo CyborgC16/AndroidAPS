@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- The photo of a meal. A phone without a camera can still enter carbs by hand. -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- The photo is handed to the Claude app, which Android hides from this app without this. -->
+    <queries>
+        <package android:name="com.anthropic.claude" />
+    </queries>
+
     <application android:supportsRtl="true">
 
         <activity

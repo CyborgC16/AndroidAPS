@@ -61,6 +61,7 @@ import app.aaps.core.ui.compose.preference.PreferenceSubScreenDef
 import app.aaps.core.ui.compose.stringResource
 import app.aaps.core.ui.compose.stringResourceOrNull
 import app.aaps.ui.compose.main.QuickWizardItem
+import app.aaps.ui.compose.mealPhoto.mealPhotoAvailable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -189,6 +190,8 @@ internal fun TreatmentSelectionContent(
             // Not offered to a client whose role cannot use it: the master would refuse it.
             val role = LocalClientRole.current
             val elements = buildList {
+                // It leads to the calculator, so it follows the calculator's switch.
+                if (showCalculator && mealPhotoAvailable) add(ElementType.MEAL_PHOTO)
                 if (showInsulin) add(ElementType.INSULIN)
                 if (showCarbs) add(ElementType.CARBS)
                 if (showTreatment) add(ElementType.TREATMENT)

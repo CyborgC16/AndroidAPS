@@ -104,10 +104,12 @@ class TreatmentSelectionContentTest {
         val ctx: Context = RuntimeEnvironment.getApplication()
         compose.onNodeWithText(ctx.getString(CoreUiR.string.quickwizard_managemnt)).assertExists()
         compose.onNodeWithText(ctx.getString(CoreUiR.string.boluswizard)).performClick()
+        compose.onNodeWithText(ctx.getString(CoreUiR.string.meal_photo)).performClick()
         compose.onNodeWithText("Meal").performClick()
         compose.onNodeWithText("Snack").performClick()
         assertThat(opened).containsExactly(
             NavigationRequest.Element(ElementType.BOLUS_WIZARD),
+            NavigationRequest.Element(ElementType.MEAL_PHOTO),
             NavigationRequest.QuickWizard("1")
         ).inOrder()
     }

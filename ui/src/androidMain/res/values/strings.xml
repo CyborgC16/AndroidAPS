@@ -382,5 +382,29 @@
     <string name="cal_precheck_delta_too_high">Glucose is changing too fast (Δ %1$s %3$s per 5 min, limit %2$s). Wait for stability.</string>
     <string name="cal_precheck_mark_sensor_change">Mark sensor change</string>
     <string name="graph_therapy_event_bg_with_note" comment="Shown when the user taps a BG check in the overview graph. %1$s = glucose with its unit, %2$s = the note the user wrote. Example: 6.1 mmol/L, before lunch">%1$s, %2$s</string>
+    <string name="meal_photo_take">Take photo</string>
+    <string name="meal_photo_camera_refused">The camera is needed to take a photo of the meal.</string>
+    <string name="meal_photo_camera_failed">The camera cannot be used. Enter the carbs in the bolus calculator by hand.</string>
+    <string name="meal_photo_privacy">The photo and your note go to the Claude app and to your Claude account. Take a photo of the food only.</string>
+    <string name="meal_photo_ready">Photo taken. A weight in the note makes the estimate better.</string>
+    <string name="meal_photo_note">Note, for example: 80 g dry pasta</string>
+    <string name="meal_photo_open_claude">Ask Claude</string>
+    <string name="meal_photo_ask_again">Ask again</string>
+    <string name="meal_photo_new">New photo</string>
+    <string name="meal_photo_steps">1. Send the message in the Claude app. If the text is missing there, paste it.\n2. Copy the whole answer.\n3. Come back here and paste it.</string>
+    <string name="meal_photo_paste">Paste answer</string>
+    <string name="meal_photo_check">This is an estimate and can be wrong. Check each food and correct it.</string>
+    <string name="meal_photo_food">Food</string>
+    <string name="meal_photo_portion">Portion</string>
+    <string name="meal_photo_range" comment="Plausible range of the carbs of one food, in grams. %1$d = lowest, %2$d = highest. Example: AI range: 45–60 g">AI range: %1$d–%2$d g</string>
+    <string name="meal_photo_total" comment="Sum of the carbs of the meal, in grams. Example: Total: 62 g">Total: %1$d g</string>
+    <string name="meal_photo_total_range" comment="Plausible range of the carbs of the whole meal, in grams. %1$d = lowest, %2$d = highest. Example: Between 50 and 75 g">Between %1$d and %2$d g</string>
+    <string name="meal_photo_over_max" comment="%1$d = carbs of the meal, %2$d = the largest amount set in the safety settings. Both in grams.">The meal has %1$d g, more than your maximum of %2$d g. Correct the foods, or change the maximum in the safety settings.</string>
+    <string name="meal_photo_use" comment="Button that opens the bolus calculator with this amount of carbs. Example: Use 62 g in the calculator">Use %1$d g in the calculator</string>
+    <string name="meal_photo_error_no_app">The Claude app could not be opened with the photo. Check that it is installed.</string>
+    <string name="meal_photo_error_no_answer">Nothing is copied. Copy the whole answer in the Claude app first.</string>
+    <string name="meal_photo_error_other_meal">The copied answer is an older one. Copy the answer to your last message.</string>
+    <string name="meal_photo_error_no_food">Claude found no food with carbs in the photo.</string>
+    <string name="meal_photo_error_bad_answer">The copied text could not be used. Copy the whole answer, or ask again.</string>
 
 </resources>

@@ -122,6 +122,7 @@ class AppNavGraphTest {
             AppRoute.TempTargetManagement.route,
             AppRoute.QuickWizardManagement.route,
             AppRoute.FoodManagement.route,
+            AppRoute.MealPhoto.route,
             AppRoute.SceneList.route,
             AppRoute.AutomationList.route,
             AppRoute.SiteRotationManagement.route
