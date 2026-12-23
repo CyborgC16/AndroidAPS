@@ -139,6 +139,17 @@ class WizardDialogContentTest {
         compose.onNodeWithText(percentageAndCorrection).assertIsDisplayed()
     }
 
+    /** Without insulin to give, the card says 0 and how many carbs are missing, not an empty space. */
+    @Test
+    fun resultShowsZeroAndTheMissingCarbs() {
+        setWizard(uiState = { loaded().copy(hasResult = true, totalInsulin = 0.0, carbsEquivalent = 12.0) })
+        val ctx: Context = RuntimeEnvironment.getApplication()
+        // Both texts are in the one node of the card. "0.00 U" alone is also the value of the correction row.
+        compose.onNode(
+            hasText(ctx.getString(InterfacesR.string.format_insulin_units, 0.0)) and hasText(ctx.getString(UiR.string.missing_carbs, 12))
+        ).assertIsDisplayed()
+    }
+
     /** A tap on the profile row opens the list straight away, and one tap on a name picks it. Before, the list needed a tap more. */
     @Test
     fun profileRowOpensTheListAndOneTapPicksAProfile() {

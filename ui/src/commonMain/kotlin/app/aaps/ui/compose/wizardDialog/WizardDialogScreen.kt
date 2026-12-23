@@ -5,7 +5,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -33,8 +31,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -43,7 +39,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MultiChoiceSegmentedButtonRow
@@ -52,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TooltipAnchorPosition
@@ -72,7 +68,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFocusManager
@@ -81,11 +76,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -97,10 +88,12 @@ import app.aaps.core.interfaces.navigation.ElementType
 import app.aaps.core.interfaces.utils.DecimalFormatter
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.core.ui.CoreUiStrings
+import app.aaps.core.ui.compose.AapsSpacing
 import app.aaps.core.ui.compose.AapsTopAppBar
 import app.aaps.core.ui.compose.ExpandableNumberInputRow
 import app.aaps.core.ui.compose.ExpandableRowHeader
 import app.aaps.core.ui.compose.NumberInputRow
+import app.aaps.core.ui.compose.OverviewFills
 import app.aaps.core.ui.compose.QuickAddButtons
 import app.aaps.core.ui.compose.TimeOffsetRow
 import app.aaps.core.ui.compose.bottomBarSafeArea
@@ -346,106 +339,25 @@ internal fun WizardDialogContent(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // --- Calculation Card (expandable, at top) ---
+            // --- Result and calculation (expandable, at top) ---
             val calculationExpandRequester = rememberBringIntoViewOnExpand(uiState.calculationExpanded)
-            Card(
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AapsSpacing.medium),
                 modifier = Modifier
                     .fillMaxWidth()
                     .bringIntoViewRequester(calculationExpandRequester)
-                    .onSizeChanged { inputScrollAnchor.updateCalculationHeight(it.height) },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    .onSizeChanged { inputScrollAnchor.updateCalculationHeight(it.height) }
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    // Header row with calculation result summary
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onCalculationExpandToggle() },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        // The title gives way first: it is the weighted child, so it is measured
-                        // after the values and gets only the space they leave, shrinking its font
-                        // down to the minimum before it is cut. On a narrow screen the summary
-                        // used to be cut off instead, and the summary is what matters here.
-                        BasicText(
-                            text = stringResource(CoreUiStrings.wizard_calculation),
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = LocalContentColor.current
-                            ),
-                            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 16.sp, stepSize = 1.sp),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        // Last resort when the values alone are wider than the row (very big
-                        // font): a value that does not fit moves to the next line as a whole,
-                        // still right-aligned.
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
-                            itemVerticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Result summary (always visible)
-                            if (uiState.hasResult && (uiState.totalInsulin > 0.0 || uiState.carbs > 0)) {
-                                if (uiState.totalInsulin > 0.0) {
-                                    Text(
-                                        text = stringResource(InterfacesStrings.format_insulin_units, uiState.totalInsulin),
-                                        fontWeight = FontWeight.Bold,
-                                        color = ElementType.INSULIN.color()
-                                    )
-                                }
-                                if (uiState.effectiveCarbs > 0 || uiState.eCarbs > 0) {
-                                    Text(
-                                        text = if (uiState.eCarbs > 0) stringResource(CoreUiStrings.format_carbs_split, uiState.effectiveCarbs, uiState.eCarbs)
-                                        else stringResource(InterfacesStrings.format_carbs, uiState.effectiveCarbs),
-                                        fontWeight = FontWeight.Bold,
-                                        color = ElementType.CARBS.color()
-                                    )
-                                }
-                                val hasPercentage = uiState.percentage != 100
-                                val hasCorrection = uiState.directCorrection != 0.0
-                                if (hasPercentage || hasCorrection) {
-                                    val percentageText = stringResource(CoreUiStrings.units_format_percent, uiState.percentage)
-                                    val correctionText = stringResource(CoreUiStrings.format_insulin_units_signed, uiState.directCorrection)
-                                    val extras = when {
-                                        hasPercentage && hasCorrection -> stringResource(UiStrings.wizard_percentage_and_correction, percentageText, correctionText)
-                                        hasPercentage                  -> percentageText
-                                        else                           -> correctionText
-                                    }
-                                    val extrasText = stringResource(CoreUiStrings.value_in_parentheses, extras)
-                                    val percentageColor = ElementType.CARBS.color()
-                                    val correctionColor = ElementType.INSULIN.color()
-                                    // One text from the templates, so a translator controls the brackets and
-                                    // the order. Only the two values get their own colour.
-                                    Text(
-                                        text = buildAnnotatedString {
-                                            append(extrasText)
-                                            if (hasPercentage) colorPart(extrasText, percentageText, percentageColor)
-                                            if (hasCorrection) colorPart(extrasText, correctionText, correctionColor)
-                                        },
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            } else if (uiState.hasResult && uiState.carbsEquivalent > 0) {
-                                Text(
-                                    text = stringResource(UiStrings.missing_carbs, uiState.carbsEquivalent.toInt()),
-                                    fontWeight = FontWeight.Bold,
-                                    color = ElementType.CARBS.color()
-                                )
-                            }
-                        }
-                        // Outside the FlowRow, so it never wraps to the second line.
-                        Icon(
-                            imageVector = if (uiState.calculationExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                            contentDescription = stringResource(if (uiState.calculationExpanded) CoreUiStrings.collapse else CoreUiStrings.expand),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
+                ResultCard(uiState = uiState, onClick = onCalculationExpandToggle)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .padding(AapsSpacing.extraLarge)
+                ) {
                     // Toggle buttons row (always visible)
                     Row(
-                        modifier = Modifier.padding(top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         MultiChoiceSegmentedButtonRow(
@@ -649,11 +561,11 @@ internal fun WizardDialogContent(
                 }
             }
 
-            // --- All inputs in one card (gap-as-divider pattern) ---
+            // --- Inputs, each in its own card ---
             val itemModifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
 
             val bgIsOld = !uiState.hasBgData || uiState.bgAgeMinutes > 9
@@ -668,220 +580,215 @@ internal fun WizardDialogContent(
             var bgExpandedByUser by remember { mutableStateOf(false) }
             var percentageExpanded by rememberSaveable { mutableStateOf(false) }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    // Carbs Input
-                    Column(modifier = itemModifier) {
-                        NumberInputRow(
-                            labelRef = InterfacesStrings.carbs,
-                            value = uiState.carbs.toDouble(),
-                            onValueChange = onCarbsChange,
-                            valueRange = 0.0..uiState.maxCarbs.toDouble(),
-                            step = 1.0,
-                            unitLabel = TextRef.Literal("g")
-                        )
-                        QuickAddButtons(
-                            increment1 = uiState.carbsButtonIncrement1,
-                            increment2 = uiState.carbsButtonIncrement2,
-                            increment3 = uiState.carbsButtonIncrement3,
-                            onAddCarbs = onAddCarbs
-                        )
+            Column(verticalArrangement = Arrangement.spacedBy(AapsSpacing.medium)) {
+                // Carbs Input
+                Column(modifier = itemModifier) {
+                    NumberInputRow(
+                        labelRef = InterfacesStrings.carbs,
+                        value = uiState.carbs.toDouble(),
+                        onValueChange = onCarbsChange,
+                        valueRange = 0.0..uiState.maxCarbs.toDouble(),
+                        step = 1.0,
+                        unitLabel = TextRef.Literal("g")
+                    )
+                    QuickAddButtons(
+                        increment1 = uiState.carbsButtonIncrement1,
+                        increment2 = uiState.carbsButtonIncrement2,
+                        increment3 = uiState.carbsButtonIncrement3,
+                        onAddCarbs = onAddCarbs
+                    )
 
-                        // Carbs type selector
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    // Carbs type selector
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier.weight(1f)
                         ) {
-                            SingleChoiceSegmentedButtonRow(
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                CarbsType.entries.forEachIndexed { index, type ->
-                                    SegmentedButton(
-                                        selected = uiState.carbsType == type,
-                                        onClick = { onCarbsTypeChange(type) },
-                                        shape = SegmentedButtonDefaults.itemShape(index, CarbsType.entries.size),
-                                        icon = {}
-                                    ) {
-                                        Icon(
-                                            imageVector = when (type) {
-                                                CarbsType.BREAD -> IcBread
-                                                CarbsType.CAKE  -> IcCake
-                                                CarbsType.PIZZA -> IcPizza
-                                            },
-                                            // Was the enum name ("BREAD"), untranslated and saying
-                                            // nothing about what the choice does to the carbs.
-                                            contentDescription = carbsTypeEffect(type),
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                            val tooltipState = rememberTooltipState()
-                            val scope = rememberCoroutineScope()
-                            TooltipBox(
-                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                                tooltip = {
-                                    PlainTooltip {
-                                        Column {
-                                            Text(
-                                                text = when (uiState.carbsType) {
-                                                    CarbsType.BREAD -> stringResource(CoreUiStrings.carbs_type_bread)
-                                                    CarbsType.CAKE  -> stringResource(CoreUiStrings.carbs_type_cake)
-                                                    CarbsType.PIZZA -> stringResource(CoreUiStrings.carbs_type_pizza)
-                                                }
-                                            )
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Text(
-                                                text = carbsTypeEffect(uiState.carbsType),
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-                                    }
-                                },
-                                state = tooltipState
-                            ) {
-                                IconButton(onClick = { scope.launch { tooltipState.show() } }) {
+                            CarbsType.entries.forEachIndexed { index, type ->
+                                SegmentedButton(
+                                    selected = uiState.carbsType == type,
+                                    onClick = { onCarbsTypeChange(type) },
+                                    shape = SegmentedButtonDefaults.itemShape(index, CarbsType.entries.size),
+                                    icon = {}
+                                ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.Info,
-                                        contentDescription = stringResource(CoreUiStrings.carousel_show_card),
-                                        modifier = Modifier.size(20.dp)
+                                        imageVector = when (type) {
+                                            CarbsType.BREAD -> IcBread
+                                            CarbsType.CAKE  -> IcCake
+                                            CarbsType.PIZZA -> IcPizza
+                                        },
+                                        // Was the enum name ("BREAD"), untranslated and saying
+                                        // nothing about what the choice does to the carbs.
+                                        contentDescription = carbsTypeEffect(type),
+                                        modifier = Modifier.size(24.dp)
                                     )
                                 }
                             }
                         }
-                    }
 
-                    // Direct Correction: collapsed, so there is no second open field under the carbs
-                    // one. They looked alike, and grams typed into this one were bolused as units
-                    // (reported on Discord). Nudging still works from the collapsed row; the pencil
-                    // opens the field for a value that would take too many steps.
-                    ExpandableNumberInputRow(
-                        labelRef = CoreUiStrings.wizard_correction,
-                        value = uiState.directCorrection,
-                        onValueChange = {
-                            inputScrollAnchor.capture(WizardInput.CORRECTION)
-                            onDirectCorrectionChange(it)
-                        },
-                        valueRange = -uiState.maxBolus..uiState.maxBolus,
-                        step = uiState.bolusStep,
-                        unitLabel = CoreUiStrings.insulin_unit_shortname,
-                        decimalPlaces = 2,
-                        modifier = itemModifier.onSizeChanged {
-                            inputScrollAnchor.updateInputHeight(WizardInput.CORRECTION, it.height)
-                        }
-                    )
-
-                    // Carb Time (compact row with popup dialog)
-                    TimeOffsetRow(
-                        labelRef = CoreUiStrings.wizard_carb_time,
-                        offsetMinutes = uiState.carbTime,
-                        onOffsetChange = { onCarbTimeChange(it.toDouble()) },
-                        alarmChecked = uiState.alarmChecked,
-                        onAlarmChange = onAlarmToggle,
-                        modifier = itemModifier
-                    )
-                    // BG (collapsible, auto-expand when old/missing)
-                    val bgExpandRequester = rememberBringIntoViewOnExpand(bgExpandedByUser)
-                    ExpandableNumberInputRow(
-                        labelRef = CoreUiStrings.wizard_bg_label,
-                        value = uiState.bg,
-                        onValueChange = onBgChange,
-                        valueRange = uiState.bgRange,
-                        step = uiState.bgStep,
-                        unitLabel = TextRef.Literal(unitsLabel),
-                        decimalPlaces = if (uiState.isMgdl) 0 else 1,
-                        expanded = bgExpanded,
-                        onExpandedChange = {
-                            bgExpanded = it
-                            if (it) bgExpandedByUser = true
-                        },
-                        modifier = itemModifier.bringIntoViewRequester(bgExpandRequester),
-                        // More than the number: how old the reading is, red and spoken when stale,
-                        // and a plain "not available" when there is none.
-                        valueContent = {
-                            if (uiState.hasBgData) {
-                                val bgFormat = if (uiState.isMgdl) NumberFormat.INTEGER else NumberFormat.DECIMAL_1
-                                Text(
-                                    text = stringResource(CoreUiStrings.value_with_unit, bgFormat.format(uiState.bg), unitsLabel),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                val ageText = stringResource(CoreUiStrings.value_in_parentheses, stringResource(CoreUiStrings.format_mins, uiState.bgAgeMinutes))
-                                // Old is only the red colour on screen; a screen reader says it.
-                                val ageSpoken = if (bgIsOld) stringResource(UiStrings.a11y_bg_age_old, ageText, stringResource(UiStrings.a11y_bg_old_reading)) else ageText
-                                Text(
-                                    text = ageText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (bgIsOld) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.semantics { contentDescription = ageSpoken }
-                                )
-                            } else {
-                                Text(
-                                    text = stringResource(CoreUiStrings.not_available_full),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.error
+                        val tooltipState = rememberTooltipState()
+                        val scope = rememberCoroutineScope()
+                        TooltipBox(
+                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                            tooltip = {
+                                PlainTooltip {
+                                    Column {
+                                        Text(
+                                            text = when (uiState.carbsType) {
+                                                CarbsType.BREAD -> stringResource(CoreUiStrings.carbs_type_bread)
+                                                CarbsType.CAKE  -> stringResource(CoreUiStrings.carbs_type_cake)
+                                                CarbsType.PIZZA -> stringResource(CoreUiStrings.carbs_type_pizza)
+                                            }
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = carbsTypeEffect(uiState.carbsType),
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            },
+                            state = tooltipState
+                        ) {
+                            IconButton(onClick = { scope.launch { tooltipState.show() } }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(CoreUiStrings.carousel_show_card),
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
-                    )
+                    }
+                }
 
-                    // Percentage (collapsible)
-                    val percentageExpandRequester = rememberBringIntoViewOnExpand(percentageExpanded)
-                    ExpandableNumberInputRow(
-                        labelRef = CoreUiStrings.wizard_use_percentage,
-                        value = uiState.percentage.toDouble(),
-                        onValueChange = {
-                            inputScrollAnchor.capture(WizardInput.PERCENTAGE)
-                            onPercentageChange(it)
-                        },
-                        valueRange = Constants.WIZARD_PERCENTAGE_RANGE,
-                        step = 5.0,
-                        unitLabel = TextRef.Literal("%"),
-                        decimalPlaces = 0,
-                        expanded = percentageExpanded,
-                        onExpandedChange = { percentageExpanded = it },
-                        modifier = itemModifier
-                            .bringIntoViewRequester(percentageExpandRequester)
-                            .onSizeChanged {
-                                inputScrollAnchor.updateInputHeight(WizardInput.PERCENTAGE, it.height)
-                            },
-                        // The percent sign sits in its own format resource here, not after the number.
-                        valueContent = {
+                // Direct Correction: collapsed, so there is no second open field under the carbs
+                // one. They looked alike, and grams typed into this one were bolused as units
+                // (reported on Discord). Nudging still works from the collapsed row; the pencil
+                // opens the field for a value that would take too many steps.
+                ExpandableNumberInputRow(
+                    labelRef = CoreUiStrings.wizard_correction,
+                    value = uiState.directCorrection,
+                    onValueChange = {
+                        inputScrollAnchor.capture(WizardInput.CORRECTION)
+                        onDirectCorrectionChange(it)
+                    },
+                    valueRange = -uiState.maxBolus..uiState.maxBolus,
+                    step = uiState.bolusStep,
+                    unitLabel = CoreUiStrings.insulin_unit_shortname,
+                    decimalPlaces = 2,
+                    modifier = itemModifier.onSizeChanged {
+                        inputScrollAnchor.updateInputHeight(WizardInput.CORRECTION, it.height)
+                    }
+                )
+
+                // Carb Time (compact row with popup dialog)
+                TimeOffsetRow(
+                    labelRef = CoreUiStrings.wizard_carb_time,
+                    offsetMinutes = uiState.carbTime,
+                    onOffsetChange = { onCarbTimeChange(it.toDouble()) },
+                    alarmChecked = uiState.alarmChecked,
+                    onAlarmChange = onAlarmToggle,
+                    modifier = itemModifier
+                )
+                // BG (collapsible, auto-expand when old/missing)
+                val bgExpandRequester = rememberBringIntoViewOnExpand(bgExpandedByUser)
+                ExpandableNumberInputRow(
+                    labelRef = CoreUiStrings.wizard_bg_label,
+                    value = uiState.bg,
+                    onValueChange = onBgChange,
+                    valueRange = uiState.bgRange,
+                    step = uiState.bgStep,
+                    unitLabel = TextRef.Literal(unitsLabel),
+                    decimalPlaces = if (uiState.isMgdl) 0 else 1,
+                    expanded = bgExpanded,
+                    onExpandedChange = {
+                        bgExpanded = it
+                        if (it) bgExpandedByUser = true
+                    },
+                    modifier = itemModifier.bringIntoViewRequester(bgExpandRequester),
+                    // More than the number: how old the reading is, red and spoken when stale,
+                    // and a plain "not available" when there is none.
+                    valueContent = {
+                        if (uiState.hasBgData) {
+                            val bgFormat = if (uiState.isMgdl) NumberFormat.INTEGER else NumberFormat.DECIMAL_1
                             Text(
-                                text = stringResource(CoreUiStrings.units_format_percent, uiState.percentage),
+                                text = stringResource(CoreUiStrings.value_with_unit, bgFormat.format(uiState.bg), unitsLabel),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
+                            val ageText = stringResource(CoreUiStrings.value_in_parentheses, stringResource(CoreUiStrings.format_mins, uiState.bgAgeMinutes))
+                            // Old is only the red colour on screen; a screen reader says it.
+                            val ageSpoken = if (bgIsOld) stringResource(UiStrings.a11y_bg_age_old, ageText, stringResource(UiStrings.a11y_bg_old_reading)) else ageText
+                            Text(
+                                text = ageText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (bgIsOld) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { contentDescription = ageSpoken }
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(CoreUiStrings.not_available_full),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
                         }
-                    )
+                    }
+                )
 
-                    // Profile (hidden in simple mode)
-                    if (!uiState.simpleMode) {
-                        ProfileRow(
-                            profileNames = uiState.profileNames,
-                            selectedIndex = uiState.selectedProfileIndex,
-                            onSelect = onProfileSelect,
-                            modifier = itemModifier
+                // Percentage (collapsible)
+                val percentageExpandRequester = rememberBringIntoViewOnExpand(percentageExpanded)
+                ExpandableNumberInputRow(
+                    labelRef = CoreUiStrings.wizard_use_percentage,
+                    value = uiState.percentage.toDouble(),
+                    onValueChange = {
+                        inputScrollAnchor.capture(WizardInput.PERCENTAGE)
+                        onPercentageChange(it)
+                    },
+                    valueRange = Constants.WIZARD_PERCENTAGE_RANGE,
+                    step = 5.0,
+                    unitLabel = TextRef.Literal("%"),
+                    decimalPlaces = 0,
+                    expanded = percentageExpanded,
+                    onExpandedChange = { percentageExpanded = it },
+                    modifier = itemModifier
+                        .bringIntoViewRequester(percentageExpandRequester)
+                        .onSizeChanged {
+                            inputScrollAnchor.updateInputHeight(WizardInput.PERCENTAGE, it.height)
+                        },
+                    // The percent sign sits in its own format resource here, not after the number.
+                    valueContent = {
+                        Text(
+                            text = stringResource(CoreUiStrings.units_format_percent, uiState.percentage),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    // Notes
-                    if (uiState.showNotes) {
-                        TextField(
-                            value = uiState.notes,
-                            onValueChange = onNotesChange,
-                            label = { Text(stringResource(CoreUiStrings.notes_label)) },
-                            modifier = itemModifier,
-                            singleLine = false,
-                            maxLines = 3
-                        )
-                    }
+                )
+
+                // Profile (hidden in simple mode)
+                if (!uiState.simpleMode) {
+                    ProfileRow(
+                        profileNames = uiState.profileNames,
+                        selectedIndex = uiState.selectedProfileIndex,
+                        onSelect = onProfileSelect,
+                        modifier = itemModifier
+                    )
+                }
+                // Notes
+                if (uiState.showNotes) {
+                    TextField(
+                        value = uiState.notes,
+                        onValueChange = onNotesChange,
+                        label = { Text(stringResource(CoreUiStrings.notes_label)) },
+                        modifier = itemModifier,
+                        singleLine = false,
+                        maxLines = 3
+                    )
                 }
             }
 
@@ -930,11 +837,76 @@ private class WizardInputScrollAnchor(private val scrollState: ScrollState) {
     private data class Anchor(val input: WizardInput, val scrollOffset: Int, val calculationHeight: Int, val inputHeight: Int)
 }
 
-/** Colours the place where [part] is in [text]. Does nothing when it is not there. */
-private fun AnnotatedString.Builder.colorPart(text: String, part: String, color: Color) {
-    val start = text.indexOf(part)
-    if (start >= 0) addStyle(SpanStyle(color = color), start, start + part.length)
+/**
+ * The calculated bolus in large digits, with the carbs and the percentage or correction below. A tap opens
+ * or closes the calculation under it.
+ */
+@Composable
+private fun ResultCard(uiState: WizardDialogUiState, onClick: () -> Unit) {
+    val colors = OverviewFills.iob
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = colors.container,
+        contentColor = colors.content,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(horizontal = AapsSpacing.xxLarge, vertical = AapsSpacing.extraLarge)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(CoreUiStrings.wizard_calculation),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (uiState.calculationExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = stringResource(if (uiState.calculationExpanded) CoreUiStrings.collapse else CoreUiStrings.expand)
+                )
+            }
+            // Shrinks with a big font instead of being cut: this is the number that matters here.
+            BasicText(
+                text = if (uiState.hasResult) stringResource(InterfacesStrings.format_insulin_units, uiState.totalInsulin) else NO_RESULT_TEXT,
+                style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold, color = colors.content),
+                autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = MaterialTheme.typography.displayLarge.fontSize, stepSize = 2.sp),
+                maxLines = 1
+            )
+            if (uiState.hasResult) {
+                // A value that does not fit moves to the next line as a whole.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(AapsSpacing.medium)) {
+                    if (uiState.totalInsulin > 0.0 || uiState.carbs > 0) {
+                        if (uiState.effectiveCarbs > 0 || uiState.eCarbs > 0) {
+                            ResultDetail(
+                                if (uiState.eCarbs > 0) stringResource(CoreUiStrings.format_carbs_split, uiState.effectiveCarbs, uiState.eCarbs)
+                                else stringResource(InterfacesStrings.format_carbs, uiState.effectiveCarbs)
+                            )
+                        }
+                        val hasPercentage = uiState.percentage != 100
+                        val hasCorrection = uiState.directCorrection != 0.0
+                        if (hasPercentage || hasCorrection) {
+                            val percentageText = stringResource(CoreUiStrings.units_format_percent, uiState.percentage)
+                            val correctionText = stringResource(CoreUiStrings.format_insulin_units_signed, uiState.directCorrection)
+                            val extras = when {
+                                hasPercentage && hasCorrection -> stringResource(UiStrings.wizard_percentage_and_correction, percentageText, correctionText)
+                                hasPercentage                  -> percentageText
+                                else                           -> correctionText
+                            }
+                            ResultDetail(stringResource(CoreUiStrings.value_in_parentheses, extras))
+                        }
+                    } else if (uiState.carbsEquivalent > 0) {
+                        ResultDetail(stringResource(UiStrings.missing_carbs, uiState.carbsEquivalent.toInt()))
+                    }
+                }
+            }
+        }
+    }
 }
+
+@Composable
+private fun ResultDetail(text: String) {
+    Text(text = text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+}
+
+private const val NO_RESULT_TEXT = "---"
 
 @Composable
 private fun CalcRow(label: String, value: String) {
