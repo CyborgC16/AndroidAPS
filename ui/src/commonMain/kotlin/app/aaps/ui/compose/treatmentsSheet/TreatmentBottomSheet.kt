@@ -192,6 +192,7 @@ internal fun TreatmentSelectionContent(
             val elements = buildList {
                 // It leads to the calculator, so it follows the calculator's switch.
                 if (showCalculator && mealPhotoAvailable) add(ElementType.MEAL_PHOTO)
+                if (mealPhotoAvailable) add(ElementType.MEAL_DIARY)
                 if (showInsulin) add(ElementType.INSULIN)
                 if (showCarbs) add(ElementType.CARBS)
                 if (showTreatment) add(ElementType.TREATMENT)

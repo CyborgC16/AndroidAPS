@@ -18,24 +18,31 @@ import java.io.IOException
 @Inject
 class AndroidMealPhotoShare(private val context: Context) : MealPhotoShare {
 
-    private val photo get() = File(context.cacheDir, FILE_NAME)
+    private val photoFile get() = File(context.cacheDir, FILE_NAME)
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
 
     override fun savePhoto(jpeg: ByteArray): Boolean =
         try {
-            photo.writeBytes(jpeg)
+            photoFile.writeBytes(jpeg)
             true
         } catch (_: IOException) {
             false
         }
 
+    override fun photo(): ByteArray? =
+        try {
+            photoFile.takeIf { it.exists() }?.readBytes()
+        } catch (_: IOException) {
+            null
+        }
+
     override fun deletePhoto() {
-        photo.delete()
+        photoFile.delete()
     }
 
     override fun openClaude(request: String): Boolean {
-        if (!photo.exists()) return false
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photo)
+        if (!photoFile.exists()) return false
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
         // Only the Claude app, not a list of apps: the photo must go where the screen says it goes.
         val intent = Intent(Intent.ACTION_SEND)
             .setType("image/jpeg")

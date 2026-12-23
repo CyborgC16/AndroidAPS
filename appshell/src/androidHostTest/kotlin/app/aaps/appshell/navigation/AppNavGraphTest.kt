@@ -123,6 +123,7 @@ class AppNavGraphTest {
             AppRoute.QuickWizardManagement.route,
             AppRoute.FoodManagement.route,
             AppRoute.MealPhoto.route,
+            AppRoute.MealDiary.route,
             AppRoute.SceneList.route,
             AppRoute.AutomationList.route,
             AppRoute.SiteRotationManagement.route

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -70,6 +71,7 @@ fun ElementType.color(): Color = when (this) {
     ElementType.QUICK_WIZARD_MANAGEMENT -> AapsTheme.elementColors.quickWizard
 
     ElementType.MEAL_PHOTO,
+    ElementType.MEAL_DIARY,
     ElementType.FOOD_MANAGEMENT         -> AapsTheme.elementColors.carbs
 
     ElementType.CGM_XDRIP               -> AapsTheme.elementColors.cgmXdrip
@@ -136,6 +138,7 @@ fun ElementType.icon(): ImageVector = when (this) {
     ElementType.QUICK_WIZARD_MANAGEMENT -> IcQuickwizard
 
     ElementType.MEAL_PHOTO              -> Icons.Default.PhotoCamera
+    ElementType.MEAL_DIARY              -> Icons.Default.Restaurant
     ElementType.FOOD_MANAGEMENT         -> IcPluginFood
 
     ElementType.TREATMENT               -> Icons.Default.Add
@@ -207,6 +210,7 @@ fun ElementType.label(): TextRef? = when (this) {
     ElementType.CARBS                   -> InterfacesStrings.carbs
     ElementType.BOLUS_WIZARD            -> CoreUiStrings.boluswizard
     ElementType.MEAL_PHOTO              -> CoreUiStrings.meal_photo
+    ElementType.MEAL_DIARY              -> CoreUiStrings.meal_diary
     ElementType.QUICK_WIZARD            -> null // dynamic label
     ElementType.QUICK_WIZARD_MANAGEMENT -> CoreUiStrings.quickwizard_managemnt
     ElementType.FOOD_MANAGEMENT         -> CoreUiStrings.food_management
@@ -261,6 +265,7 @@ fun ElementType.description(): TextRef? = when (this) {
     ElementType.CARBS                   -> CoreUiStrings.treatment_carbs_desc
     ElementType.BOLUS_WIZARD            -> CoreUiStrings.treatment_calculator_desc
     ElementType.MEAL_PHOTO              -> CoreUiStrings.meal_photo_desc
+    ElementType.MEAL_DIARY              -> CoreUiStrings.meal_diary_desc
     ElementType.TREATMENT               -> CoreUiStrings.treatment_desc
     ElementType.INSULIN_MANAGEMENT      -> CoreUiStrings.manage_insulin_desc
     ElementType.PROFILE_MANAGEMENT      -> CoreUiStrings.manage_profile_desc

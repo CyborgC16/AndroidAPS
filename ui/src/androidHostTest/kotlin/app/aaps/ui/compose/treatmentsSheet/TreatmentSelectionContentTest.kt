@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import app.aaps.core.interfaces.navigation.ElementType
 import app.aaps.core.ui.compose.LocalConfig
 import app.aaps.core.ui.compose.navigation.NavigationRequest
@@ -105,11 +106,13 @@ class TreatmentSelectionContentTest {
         compose.onNodeWithText(ctx.getString(CoreUiR.string.quickwizard_managemnt)).assertExists()
         compose.onNodeWithText(ctx.getString(CoreUiR.string.boluswizard)).performClick()
         compose.onNodeWithText(ctx.getString(CoreUiR.string.meal_photo)).performClick()
-        compose.onNodeWithText("Meal").performClick()
-        compose.onNodeWithText("Snack").performClick()
+        compose.onNodeWithText(ctx.getString(CoreUiR.string.meal_diary)).performClick()
+        compose.onNodeWithText("Meal").performScrollTo().performClick()
+        compose.onNodeWithText("Snack").performScrollTo().performClick()
         assertThat(opened).containsExactly(
             NavigationRequest.Element(ElementType.BOLUS_WIZARD),
             NavigationRequest.Element(ElementType.MEAL_PHOTO),
+            NavigationRequest.Element(ElementType.MEAL_DIARY),
             NavigationRequest.QuickWizard("1")
         ).inOrder()
     }

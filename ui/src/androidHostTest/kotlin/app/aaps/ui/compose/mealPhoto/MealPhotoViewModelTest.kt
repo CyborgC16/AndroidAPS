@@ -3,8 +3,11 @@ package app.aaps.ui.compose.mealPhoto
 import androidx.lifecycle.SavedStateHandle
 import app.aaps.core.interfaces.constraints.Constraint
 import app.aaps.core.interfaces.constraints.ConstraintsChecker
+import app.aaps.core.interfaces.db.PersistenceLayer
 import app.aaps.core.interfaces.logging.AAPSLogger
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.ui.compose.mealDiary.FakeMealDiaryStore
+import app.aaps.ui.compose.mealDiary.MealDiary
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +30,7 @@ internal class MealPhotoViewModelTest {
     @Mock private lateinit var maxCarbs: Constraint<Int>
     @Mock private lateinit var dateUtil: DateUtil
     @Mock private lateinit var aapsLogger: AAPSLogger
+    @Mock private lateinit var persistenceLayer: PersistenceLayer
 
     private val share = FakeShare()
     private val records = mutableListOf<String>()
@@ -37,6 +41,7 @@ internal class MealPhotoViewModelTest {
             return recordWorks
         }
     }
+    private val diaryStore = FakeMealDiaryStore()
     private val savedState = SavedStateHandle()
 
     private class FakeShare : MealPhotoShare {
@@ -44,12 +49,17 @@ internal class MealPhotoViewModelTest {
         var installed = true
         var copied: String? = null
         var request = ""
+        var photo: ByteArray? = byteArrayOf(1, 2, 3)
 
         /** The code in the last request. */
         val mealCode get() = request.substringAfter("{\"meal\": \"").substringBefore('"')
 
         override fun savePhoto(jpeg: ByteArray): Boolean = true
-        override fun deletePhoto() = Unit
+        override fun photo(): ByteArray? = photo
+        override fun deletePhoto() {
+            photo = null
+        }
+
         override fun openClaude(request: String): Boolean {
             if (installed) this.request = request
             return installed
@@ -70,7 +80,7 @@ internal class MealPhotoViewModelTest {
     @AfterEach
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun createSut() = MealPhotoViewModel(savedState, share, recordStore, constraintChecker, dateUtil, aapsLogger)
+    private fun createSut() = MealPhotoViewModel(savedState, share, recordStore, MealDiary(diaryStore, persistenceLayer, dateUtil, aapsLogger), constraintChecker, dateUtil, aapsLogger)
 
     private fun answer(code: String = share.mealCode) =
         """{"meal": "$code", "foods": [
@@ -191,7 +201,22 @@ internal class MealPhotoViewModelTest {
     @Test
     fun `the meal goes on when it cannot be recorded`() {
         recordWorks = false
+        diaryStore.works = false
 
         assertThat(sutWithResult().confirmed()?.first).isEqualTo(80)
+    }
+
+    @Test
+    fun `confirm adds the meal as corrected to the diary, with the photo`() {
+        val sut = sutWithResult()
+        sut.updateCarbs(sut.uiState.value.foods.last().id, 15.0)
+
+        sut.confirmed()
+
+        val text = diaryStore.texts.getValue(1_000L)
+        assertThat(text).contains("\"dish\":\"Pasta & sugo, Pane\"")
+        assertThat(text).contains("\"carbs\":75")
+        assertThat(diaryStore.photos.getValue(1_000L)).isEqualTo(byteArrayOf(1, 2, 3))
+        assertThat(share.photo).isNull()
     }
 }

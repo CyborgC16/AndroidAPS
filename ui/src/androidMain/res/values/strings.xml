@@ -406,5 +406,23 @@
     <string name="meal_photo_error_other_meal">The copied answer is an older one. Copy the answer to your last message.</string>
     <string name="meal_photo_error_no_food">Claude found no food with carbs in the photo.</string>
     <string name="meal_photo_error_bad_answer">The copied text could not be used. Copy the whole answer, or ask again.</string>
+    <string name="meal_diary_empty">Nothing here yet. A meal you confirm from a photo is added here by itself, and stays on this phone.</string>
+    <string name="meal_diary_search">Search a dish or a food</string>
+    <string name="meal_diary_not_found">No meal found</string>
+    <string name="meal_diary_curve" comment="%1$d = number of hours. Example: Glucose in the 4 hours after">Glucose in the %1$d hours after</string>
+    <string name="meal_diary_curve_description" comment="Read aloud by a screen reader for the glucose curve. %1$d = number of hours">Glucose curve from 30 minutes before the meal to %1$d hours after</string>
+    <string name="meal_diary_no_readings">No glucose readings for this meal.</string>
+    <string name="meal_diary_before" comment="Label of the glucose value at the time of the meal. Little space.">At meal</string>
+    <string name="meal_diary_highest" comment="Label of the highest glucose value after the meal. Little space.">Highest</string>
+    <string name="meal_diary_lowest" comment="Label of the lowest glucose value after the meal. Little space.">Lowest</string>
+    <string name="meal_diary_end" comment="Label of the glucose value at the end of the hours shown. Little space.">At end</string>
+    <string name="meal_diary_carbs_entered" comment="All carbs entered in the app around the meal, in grams. Example: Carbs entered in these hours: 62 g">Carbs entered in these hours: %1$d g</string>
+    <string name="meal_diary_other_reasons">Insulin, movement and other food change the curve too, not only this dish.</string>
+    <string name="meal_diary_foods">In this meal</string>
+    <string name="meal_diary_portion" comment="Weight of one food in grams. Example: Portion: 200 g">Portion: %1$d g</string>
+    <string name="meal_diary_other_times">Other times with this dish</string>
+    <string name="meal_diary_rename">Name of the dish</string>
+    <string name="meal_diary_rename_hint">Meals with the same name are shown together.</string>
+    <string name="meal_diary_delete_message">Remove this meal and its photo from the diary? Your treatments stay as they are.</string>
 
 </resources>
