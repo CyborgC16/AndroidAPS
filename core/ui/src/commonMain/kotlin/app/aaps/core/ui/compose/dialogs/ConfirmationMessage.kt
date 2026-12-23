@@ -26,7 +26,7 @@ fun List<ConfirmationLine>.toAnnotatedString(primaryColor: Color): AnnotatedStri
     val cob = AapsTheme.elementColors.cob
     val warning = MaterialTheme.colorScheme.error
     val info = AapsTheme.elementColors.tempTarget
-    val tempTarget = AapsTheme.generalColors.inProgress
+    val tempTarget = MaterialTheme.colorScheme.tertiary
     val scene = AapsTheme.elementColors.scene
     val loopClosed = AapsTheme.elementColors.loopClosed
     val loopOpen = AapsTheme.elementColors.loopOpened
