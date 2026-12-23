@@ -44,5 +44,7 @@ enum class LongNonKey(
     NsClientControlColdSignedAt("nsclient_control_cold_signed_at", 0L, exportable = false),
     NsClientControlHotSignedAt("nsclient_control_hot_signed_at", 0L, exportable = false),
     LastVacuumRun("last_vacuum_run", 0L),
+    /** End of the last week whose story was opened or closed on this phone, see `WeekStoryViewModel`. */
+    WeekStorySeen("week_story_seen", 0L, exportable = false),
 }
 

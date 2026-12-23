@@ -525,6 +525,7 @@ wearwizard_cob|BooleanKey|true
 wearwizard_iob|BooleanKey|true
 wearwizard_trend|BooleanKey|true
 wearwizard_tt|BooleanKey|true
+week_story_seen|LongNonKey|false
 widget_use_black_%d|BooleanComposedKey|true
 wizard_include_cob|BooleanNonKey|true
 wizard_include_trend_bg|BooleanNonKey|true

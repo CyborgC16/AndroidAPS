@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="week_story_title">La settimana del gattino</string>
+    <string name="week_story_ready">La settimana del gattino è pronta</string>
+    <string name="week_story_ready_desc">Leggi i momenti belli degli ultimi sette giorni</string>
+    <string name="week_story_dates">%1$s – %2$s</string>
+    <string name="week_story_calm">Che settimana tranquilla! Ho camminato quasi senza salite.</string>
+    <string name="week_story_mixed">Un po\' su e un po\' giù, ma con dei bei tratti di strada.</string>
+    <string name="week_story_hard">Questa settimana la strada era in salita. Capita. Io ti sono rimasto sempre vicino.</string>
+    <string name="week_story_time_in_range">del tempo nell\'intervallo</string>
+    <string name="week_story_below_above">Sotto %1$s, sopra %2$s</string>
+    <string name="week_story_previous">La settimana prima: %1$s</string>
+    <string name="week_story_measured">Ho le letture per il %1$s della settimana.</string>
+    <string name="week_story_moments">Momenti belli</string>
+    <string name="week_story_best_day">Il giorno migliore</string>
+    <string name="week_story_day_in_range">%1$s, %2$s nell\'intervallo</string>
+    <string name="week_story_nights">Notti serene</string>
+    <string name="week_story_nights_detail">%1$d su %2$d, sempre nell\'intervallo da mezzanotte alle 6</string>
+    <string name="week_story_longest">La passeggiata più lunga nell\'intervallo</string>
+    <string name="week_story_longest_detail">%1$s, da %2$s a %3$s</string>
+    <string name="week_story_day_and_time">%1$s %2$s</string>
+    <string name="week_story_part">Il momento migliore della giornata</string>
+    <string name="week_story_morning">Mattina</string>
+    <string name="week_story_afternoon">Pomeriggio</string>
+    <string name="week_story_evening">Sera</string>
+    <string name="week_story_no_lows">Giorni senza valori bassi</string>
+    <string name="week_story_no_lows_detail">%1$d su %2$d</string>
+    <string name="week_story_no_moments">Nessun momento speciale questa settimana, e va bene così. Ne comincia una nuova.</string>
+    <string name="week_story_not_enough">Questa settimana ho dormito troppo: non ci sono abbastanza letture per raccontarla.</string>
+    <string name="week_story_note">Nell\'intervallo vuol dire %1$s. È un ricordo della settimana, non un consiglio sulla terapia.</string>
+    <string name="week_story_range">%1$s–%2$s %3$s</string>
+</resources>
