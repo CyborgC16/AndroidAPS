@@ -79,6 +79,9 @@ fun OverviewScreenStacked(
 ) {
     val config = LocalConfig.current
     val bgInfoState by graphViewModel.bgInfoState.collectAsStateWithLifecycle()
+    val bucketedData by graphViewModel.bucketedDataFlow.collectAsStateWithLifecycle()
+    val bgReadings by graphViewModel.bgReadingsFlow.collectAsStateWithLifecycle()
+    val predictions by graphViewModel.predictionsFlow.collectAsStateWithLifecycle()
     val sensitivityUiState by chipsViewModel.sensitivityUiState.collectAsStateWithLifecycle()
     val iobUiState by chipsViewModel.iobUiState.collectAsStateWithLifecycle()
     val cobUiState by chipsViewModel.cobUiState.collectAsStateWithLifecycle()
@@ -110,7 +113,10 @@ fun OverviewScreenStacked(
         ) {
             BgCard(
                 bgInfo = bgInfoState.bgInfo,
-                timeAgoText = bgInfoState.timeAgoText
+                timeAgoText = bgInfoState.timeAgoText,
+                // The value on the card is the newest bucketed one, so the line ends exactly at it
+                readings = bucketedData.ifEmpty { bgReadings },
+                predictions = predictions
             )
             ValueTiles(
                 iobUiState = iobUiState,

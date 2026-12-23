@@ -40,11 +40,9 @@ object AapsSpacing {
     val bgCircleSize = 126.dp
     val bgRingStrokeWidth = 8.dp
 
-    // BG card of the phone overview: the gauge shaped like a C
-    val bgGaugeSize = 156.dp
-    val bgGaugeStrokeWidth = 19.dp
-    val bgCardArrowSize = 48.dp
-    val bgCardArrowStrokeWidth = 7.dp
+    // Trend arrow beside the value on the BG card of the phone overview
+    val bgCardArrowSize = 36.dp
+    val bgCardArrowStrokeWidth = 6.dp
 
     // Large filled button in a bottom sheet, and the colored box behind an icon in a list row
     val sheetTileMinHeight = 112.dp
