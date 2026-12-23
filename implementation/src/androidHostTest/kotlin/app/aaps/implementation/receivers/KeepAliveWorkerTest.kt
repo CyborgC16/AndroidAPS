@@ -27,6 +27,7 @@ import app.aaps.core.interfaces.rx.bus.RxBus
 import app.aaps.core.interfaces.rx.events.EventProfileChangeRequested
 import app.aaps.core.keys.LongNonKey
 import app.aaps.core.objects.profile.ProfileSealed
+import app.aaps.implementation.alerts.PodChangeReminder
 import app.aaps.implementation.maintenance.PeriodicMaintenance
 import app.aaps.shared.tests.TestBaseWithProfile
 import com.google.common.truth.Truth.assertThat
@@ -61,6 +62,7 @@ class KeepAliveWorkerTest : TestBaseWithProfile() {
     @Mock private lateinit var commandQueue: CommandQueue
     @Mock private lateinit var ads: AutosensDataStore
     @Mock private lateinit var localAlertUtils: LocalAlertUtils
+    @Mock private lateinit var podChangeReminder: PodChangeReminder
     @Mock private lateinit var workManager: WorkManager
     @Mock private lateinit var listenableFuture: ListenableFuture<List<WorkInfo>>
     @Mock private lateinit var mockedRxBus: RxBus
@@ -101,7 +103,7 @@ class KeepAliveWorkerTest : TestBaseWithProfile() {
             commandQueue = commandQueue,
             // The real shared component, not a mock: the assertions below were written against the
             // work this worker used to do inline, and they all still have to pass now it is shared.
-            periodicMaintenance = PeriodicMaintenance(aapsLogger, localAlertUtils, persistenceLayer, maintenance, preferences, dateUtil),
+            periodicMaintenance = PeriodicMaintenance(aapsLogger, localAlertUtils, persistenceLayer, maintenance, preferences, dateUtil, podChangeReminder),
             rh = rh,
             preferences = preferences,
             dstHelper = dstHelper,

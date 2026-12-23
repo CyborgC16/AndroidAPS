@@ -7,6 +7,7 @@ import app.aaps.core.interfaces.maintenance.Maintenance
 import app.aaps.core.interfaces.utils.DateUtil
 import app.aaps.core.keys.LongNonKey
 import app.aaps.core.keys.interfaces.Preferences
+import app.aaps.implementation.alerts.PodChangeReminder
 import app.aaps.shared.tests.TestBase
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
@@ -33,13 +34,14 @@ class PeriodicMaintenanceTest : TestBase() {
     @Mock lateinit var maintenance: Maintenance
     @Mock lateinit var preferences: Preferences
     @Mock lateinit var dateUtil: DateUtil
+    @Mock lateinit var podChangeReminder: PodChangeReminder
 
     private lateinit var sut: PeriodicMaintenance
     private val keep = T.days(PeriodicMaintenance.KEEP_DAYS).msecs()
 
     @BeforeEach
     fun init() {
-        sut = PeriodicMaintenance(aapsLogger, localAlertUtils, persistenceLayer, maintenance, preferences, dateUtil)
+        sut = PeriodicMaintenance(aapsLogger, localAlertUtils, persistenceLayer, maintenance, preferences, dateUtil, podChangeReminder)
     }
 
     /** The one a user notices: a follower whose CGM stops has to be told. */
@@ -59,6 +61,15 @@ class PeriodicMaintenanceTest : TestBase() {
         sut.runOnce()
 
         verify(localAlertUtils).shortenSnoozeInterval()
+    }
+
+    @Test
+    fun `a pass checks if the pod should be changed early`() = runTest {
+        whenever(dateUtil.now()).thenReturn(1_000L)
+
+        sut.runOnce()
+
+        verify(podChangeReminder).check()
     }
 
     @Test

@@ -44,5 +44,7 @@ enum class LongNonKey(
     NsClientControlColdSignedAt("nsclient_control_cold_signed_at", 0L, exportable = false),
     NsClientControlHotSignedAt("nsclient_control_hot_signed_at", 0L, exportable = false),
     LastVacuumRun("last_vacuum_run", 0L),
+    /** Time of the pod change the early reminder was shown for, so it comes once per pod. 0 when none was shown. */
+    PodChangeRemindedFor("pod_change_reminded_for", 0L, exportable = false),
 }
 

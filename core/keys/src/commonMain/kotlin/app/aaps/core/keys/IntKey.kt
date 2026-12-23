@@ -414,6 +414,62 @@ enum class IntKey(
         unitType = UnitType.MIN
     ),
 
+    // Hours of the day, 0 to 23
+    PodChangeNightFrom(
+        key = "pod_change_night_from",
+        defaultValue = 22,
+        min = 0,
+        max = 23,
+        title = KeysStrings.pref_title_pod_change_night_from,
+        dependency = BooleanKey.AlertPodChangeEarly,
+        sync = SyncSpec(SyncChannel.Cold, SyncDirection.Bidirectional)
+    ),
+    PodChangeNightTo(
+        key = "pod_change_night_to",
+        defaultValue = 7,
+        min = 0,
+        max = 23,
+        title = KeysStrings.pref_title_pod_change_night_to,
+        dependency = BooleanKey.AlertPodChangeEarly,
+        sync = SyncSpec(SyncChannel.Cold, SyncDirection.Bidirectional)
+    ),
+    PodChangeOutDays(
+        key = "pod_change_out_days",
+        defaultValue = 0,
+        min = 0,
+        max = 3,
+        title = KeysStrings.pref_title_pod_change_out_days,
+        preferenceType = PreferenceType.LIST,
+        entriesRefs = mapOf(
+            0 to KeysStrings.pod_change_out_never,
+            1 to KeysStrings.pod_change_out_mon_fri,
+            2 to KeysStrings.pod_change_out_mon_sat,
+            3 to KeysStrings.pod_change_out_every_day
+        ),
+        dependency = BooleanKey.AlertPodChangeEarly,
+        sync = SyncSpec(SyncChannel.Cold, SyncDirection.Bidirectional)
+    ),
+    PodChangeOutFrom(
+        key = "pod_change_out_from",
+        defaultValue = 8,
+        min = 0,
+        max = 23,
+        title = KeysStrings.pref_title_pod_change_out_from,
+        visibility = ElementVisibility { it.preferences.get(PodChangeOutDays) != 0 },
+        dependency = BooleanKey.AlertPodChangeEarly,
+        sync = SyncSpec(SyncChannel.Cold, SyncDirection.Bidirectional)
+    ),
+    PodChangeOutTo(
+        key = "pod_change_out_to",
+        defaultValue = 18,
+        min = 0,
+        max = 23,
+        title = KeysStrings.pref_title_pod_change_out_to,
+        visibility = ElementVisibility { it.preferences.get(PodChangeOutDays) != 0 },
+        dependency = BooleanKey.AlertPodChangeEarly,
+        sync = SyncSpec(SyncChannel.Cold, SyncDirection.Bidirectional)
+    ),
+
     AutotuneDefaultTuneDays(key = "autotune_default_tune_days", defaultValue = 5, min = 1, max = 30, title = KeysStrings.pref_title_autotune_days, summary = KeysStrings.autotune_default_tune_days_summary, unitType = UnitType.DAYS),
 
     SmsRemoteBolusDistance(

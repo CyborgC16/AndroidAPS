@@ -188,6 +188,12 @@ class BuiltInSearchables(
             BooleanKey.AlertPumpUnreachable,
             IntKey.AlertsPumpUnreachableThreshold,
             BooleanKey.AlertCarbsRequired,
+            BooleanKey.AlertPodChangeEarly,
+            IntKey.PodChangeNightFrom,
+            IntKey.PodChangeNightTo,
+            IntKey.PodChangeOutDays,
+            IntKey.PodChangeOutFrom,
+            IntKey.PodChangeOutTo,
             BooleanKey.AlertUrgentAsAndroidNotification,
             BooleanKey.AlertIncreaseVolume,
             BooleanKey.AlertOverrideDoNotDisturb

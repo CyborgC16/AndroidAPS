@@ -32,6 +32,8 @@
     <string name="pref_title_alert_missed_bg_reading">Alert if no BG data is received</string>
     <string name="pref_title_alert_pump_unreachable">Alert if pump is unreachable</string>
     <string name="pref_title_alert_carbs_required">Alert on carbs required</string>
+    <string name="pref_title_alert_pod_change_early">Remind me early to change the Omnipod 5</string>
+    <string name="pref_summary_alert_pod_change_early">If the pod will expire at night or while you are usually out, AAPS tells you before, at a better time. The alarms of the pod do not change.</string>
     <string name="pref_title_alert_urgent_as_android_notification">Raise urgent alarms as Android notifications</string>
     <string name="pref_title_alert_increase_volume">Gradually increase notification volume</string>
     <string name="pref_title_alert_override_dnd">Override Do Not Disturb mode</string>
@@ -238,6 +240,15 @@
     <!-- IntKey: Alert preferences -->
     <string name="pref_title_stale_data_threshold">Stale data threshold</string>
     <string name="pref_title_pump_unreachable_threshold">Pump unreachable threshold</string>
+    <string name="pref_title_pod_change_night_from">Night starts at (hour, 0–23)</string>
+    <string name="pref_title_pod_change_night_to">Night ends at (hour, 0–23)</string>
+    <string name="pref_title_pod_change_out_days">Days when you are usually out</string>
+    <string name="pref_title_pod_change_out_from">Out from (hour, 0–23)</string>
+    <string name="pref_title_pod_change_out_to">Back at (hour, 0–23)</string>
+    <string name="pod_change_out_never">Never</string>
+    <string name="pod_change_out_mon_fri">Monday to Friday</string>
+    <string name="pod_change_out_mon_sat">Monday to Saturday</string>
+    <string name="pod_change_out_every_day">Every day</string>
 
     <!-- IntKey: Insulin preferences -->
 
