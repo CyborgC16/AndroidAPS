@@ -23,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -45,6 +49,8 @@ import app.aaps.ui.compose.overview.chips.SensitivityUiState
 import app.aaps.ui.compose.overview.chips.selectIsfArrow
 import app.aaps.ui.compose.overview.chips.selectIsfArrowLabel
 import app.aaps.ui.compose.overview.chips.selectSensIcon
+import kotlin.math.PI
+import kotlin.math.sin
 
 /** IOB, COB and sensitivity on the phone overview, as three filled tiles in one row. */
 @Composable
@@ -56,6 +62,7 @@ internal fun ValueTiles(
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
+    val clock = rememberSceneClock(running = true)
     Row(
         horizontalArrangement = Arrangement.spacedBy(AapsSpacing.medium),
         modifier = modifier
@@ -70,14 +77,16 @@ internal fun ValueTiles(
             value = iobUiState.text,
             colors = OverviewFills.iob,
             onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onIobClick() },
-            modifier = tile
+            modifier = tile,
+            time = { clock.value }
         )
         ValueTile(
             label = stringResource(CoreUiStrings.cob),
             value = cobUiState.text,
             colors = OverviewFills.cob,
             carbsRequired = cobUiState.carbsReq > 0,
-            modifier = tile
+            modifier = tile,
+            time = { clock.value + COB_WAVE_SHIFT }
         )
         SensitivityDialogHost(state = sensitivityUiState) { showDetails ->
             SensitivityTile(state = sensitivityUiState, onClick = showDetails, modifier = tile)
@@ -87,18 +96,20 @@ internal fun ValueTiles(
 
 /**
  * One tile. With [carbsRequired] a blinking carbs icon shows beside the label and the value scrolls without
- * end, so the required amount at its end can always be read, as in `CobChip`.
+ * end, so the required amount at its end can always be read, as in `CobChip`. The wave at the bottom moves with
+ * [time] and is only decoration: its height does not follow the value.
  */
 @Composable
 private fun ValueTile(
     label: String,
     value: String,
     colors: FilledColors,
+    time: () -> Float,
     modifier: Modifier = Modifier,
     carbsRequired: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
-    TileSurface(colors = colors, onClick = onClick, modifier = modifier) {
+    TileSurface(colors = colors, onClick = onClick, modifier = modifier, time = time) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TileLabel(text = label, modifier = Modifier.weight(1f))
             if (carbsRequired) BlinkingIcon(ElementType.COB.icon())
@@ -163,11 +174,13 @@ private fun TileSurface(
     colors: FilledColors,
     onClick: (() -> Unit)?,
     modifier: Modifier,
+    time: (() -> Float)? = null,
     content: @Composable () -> Unit
 ) {
     val shape = MaterialTheme.shapes.medium
     val body: @Composable () -> Unit = {
-        Column(modifier = Modifier.padding(horizontal = AapsSpacing.large, vertical = AapsSpacing.medium)) { content() }
+        val wave = if (time == null) Modifier else Modifier.drawBehind { drawWave(colors.track, time()) }
+        Column(modifier = wave.padding(horizontal = AapsSpacing.large, vertical = AapsSpacing.medium)) { content() }
     }
     if (onClick != null) {
         Surface(onClick = onClick, shape = shape, color = colors.container, contentColor = colors.content, modifier = modifier, content = body)
@@ -209,3 +222,28 @@ private fun BlinkingIcon(icon: ImageVector) {
             .graphicsLayer { this.alpha = alpha.value }
     )
 }
+
+/** A wave along the bottom edge, moved sideways by [seconds]. */
+private fun DrawScope.drawWave(color: Color, seconds: Float) {
+    val swing = size.height * WAVE_SWING
+    val path = Path().apply {
+        moveTo(0f, size.height)
+        for (i in 0..WAVE_STEPS) {
+            val part = i.toFloat() / WAVE_STEPS
+            val angle = part * WAVE_COUNT * 2 * PI.toFloat() + seconds * WAVE_SPEED
+            lineTo(size.width * part, size.height * WAVE_TOP + sin(angle) * swing)
+        }
+        lineTo(size.width, size.height)
+        close()
+    }
+    drawPath(path, color)
+}
+
+private const val WAVE_TOP = 0.8f
+private const val WAVE_SWING = 0.045f
+private const val WAVE_COUNT = 2
+private const val WAVE_STEPS = 32
+private const val WAVE_SPEED = 1.6f
+
+/** Moves the COB wave out of step with the IOB one, in seconds. */
+private const val COB_WAVE_SHIFT = 1.3f

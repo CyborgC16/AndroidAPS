@@ -1,18 +1,25 @@
 package app.aaps.ui.compose.overview
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import app.aaps.core.data.model.TrendArrow
+import app.aaps.core.data.time.T
+import app.aaps.core.interfaces.overview.graph.BgDataPoint
 import app.aaps.core.interfaces.overview.graph.BgInfoData
 import app.aaps.core.interfaces.overview.graph.BgRange
+import app.aaps.core.interfaces.overview.graph.BgType
 import app.aaps.ui.compose.testing.AapsScreenFixture
 import app.aaps.ui.compose.testing.setAapsContent
-import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +52,7 @@ class BgCardTest {
 
     @Test
     fun showsValueDeltaRangeAndAge() {
-        compose.setAapsContent(screen) { BgCard(bgInfo = bgInfo(), timeAgoText = "2 min ago") }
+        compose.setAapsContent(screen) { BgCard(bgInfo = bgInfo(), timeAgoText = "2 min ago", readings = emptyList(), predictions = emptyList()) }
 
         compose.onNodeWithText("120", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("+2", useUnmergedTree = true).assertIsDisplayed()
@@ -58,8 +65,8 @@ class BgCardTest {
     fun lowAndHighAreWrittenAndSpoken() {
         compose.setAapsContent(screen) {
             Column {
-                BgCard(bgInfo = bgInfo(bgText = "60", bgRange = BgRange.LOW), timeAgoText = "")
-                BgCard(bgInfo = bgInfo(bgText = "250", bgRange = BgRange.HIGH), timeAgoText = "")
+                BgCard(bgInfo = bgInfo(bgText = "60", bgRange = BgRange.LOW), timeAgoText = "", readings = emptyList(), predictions = emptyList())
+                BgCard(bgInfo = bgInfo(bgText = "250", bgRange = BgRange.HIGH), timeAgoText = "", readings = emptyList(), predictions = emptyList())
             }
         }
 
@@ -71,14 +78,16 @@ class BgCardTest {
 
     @Test
     fun saysThatAReadingIsOld() {
-        compose.setAapsContent(screen) { BgCard(bgInfo = bgInfo(isOutdated = true), timeAgoText = "12 min ago") }
+        compose.setAapsContent(screen) { BgCard(bgInfo = bgInfo(isOutdated = true), timeAgoText = "12 min ago", readings = emptyList(), predictions = emptyList()) }
 
         compose.onNodeWithContentDescription("Glucose: 120, Flat, delta +2, 12 min ago, old reading").assertExists()
+        compose.onNodeWithText("old reading", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("+2", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
     fun showsPlaceholderWithoutAReading() {
-        compose.setAapsContent(screen) { BgCard(bgInfo = null, timeAgoText = "2 min ago") }
+        compose.setAapsContent(screen) { BgCard(bgInfo = null, timeAgoText = "2 min ago", readings = emptyList(), predictions = emptyList()) }
 
         compose.onNodeWithText("---").assertIsDisplayed()
         compose.onNodeWithText("2 min ago").assertDoesNotExist()
@@ -87,17 +96,25 @@ class BgCardTest {
     @Test
     fun drawsEveryTrendArrow() {
         compose.setAapsContent(screen) {
-            Column { TrendArrow.entries.forEach { BgCard(bgInfo = bgInfo(trendArrow = it), timeAgoText = "") } }
+            Column { TrendArrow.entries.forEach { BgCard(bgInfo = bgInfo(trendArrow = it), timeAgoText = "", readings = emptyList(), predictions = emptyList()) } }
         }
 
         compose.onAllNodesWithText("120", useUnmergedTree = true).assertCountEquals(TrendArrow.entries.size)
     }
 
+    /** The scene must take readings, a gap and predictions, in every mood. */
     @Test
-    fun gaugeFillsFromLowToHighAndStaysInsideItsTrack() {
-        assertThat(gaugeFraction(160.0)).isWithin(0.001f).of(0.5f)
-        assertThat(gaugeFraction(400.0)).isEqualTo(1f)
-        assertThat(gaugeFraction(20.0)).isGreaterThan(0f)
-        assertThat(gaugeFraction(100.0)).isLessThan(gaugeFraction(180.0))
+    fun drawsTheSceneWithReadingsAndPredictions() {
+        val now = bgInfo().timestamp
+        val readings = listOf(1, 2, 3, 12, 13).map { BgDataPoint(now - T.mins(it * 5L).msecs(), 100.0 + it, BgRange.IN_RANGE, BgType.BUCKETED) }
+        val predictions = listOf(BgDataPoint(now + T.mins(5).msecs(), 125.0, BgRange.IN_RANGE, BgType.IOB_PREDICTION))
+        compose.setAapsContent(screen) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                BgRange.entries.forEach { BgCard(bgInfo = bgInfo(bgRange = it), timeAgoText = "", readings = readings, predictions = predictions) }
+            }
+        }
+
+        compose.onRoot().captureToImage()
+        compose.onAllNodesWithText("120", useUnmergedTree = true).assertCountEquals(BgRange.entries.size)
     }
 }
