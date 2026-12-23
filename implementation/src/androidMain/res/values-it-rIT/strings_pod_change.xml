@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own Italian texts for the early pod change reminder. They are not from Crowdin, so strings.xml stays as it comes. -->
+<resources>
+    <string name="pod_change_early_night">Il Pod scade %1$s verso le %2$s, di notte. Il momento migliore per cambiarlo è %3$s, prima delle %4$s.</string>
+    <string name="pod_change_early_out">Il Pod scade %1$s verso le %2$s, quando di solito sei fuori. Il momento migliore per cambiarlo è %3$s, prima delle %4$s.</string>
+</resources>
