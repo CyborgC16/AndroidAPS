@@ -152,6 +152,8 @@ fun MainScreen(
     queueStatusText: AnnotatedString? = null,
     isPumpCommunicating: Boolean = false,
     onStopBolus: () -> Unit = {},
+    /** Cards at the top of the overview, under the bar for the "time to eat" timer. */
+    homeCards: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     LocalDateUtil.current
@@ -307,6 +309,7 @@ fun MainScreen(
                                 // Like End scene: a client's buttons ask the master, which needs the connection.
                                 controlsEnabled = masterReachable
                             )
+                            homeCards()
                         },
                         paddingValues = contentPadding,
                         fabBottomOffset = if (hasToolbar && showChrome) 56.dp else 0.dp,

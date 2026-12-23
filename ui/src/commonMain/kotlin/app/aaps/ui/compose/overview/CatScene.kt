@@ -119,6 +119,19 @@ internal fun CatScene(
     }
 }
 
+/** Only the kitten, standing. It moves its tail and its head with [seconds], from [rememberSceneClock]. */
+@Composable
+internal fun CatPortrait(mood: CatMood, seconds: () -> Float, modifier: Modifier = Modifier) {
+    val shapes = remember { CatShapes() }
+    Canvas(modifier = modifier) {
+        val unit = size.minDimension / PORTRAIT_SIZE
+        withTransform({
+            scale(unit, unit, Offset.Zero)
+            translate(PORTRAIT_FEET.x, PORTRAIT_FEET.y)
+        }) { drawCat(shapes, mood, time = seconds(), stride = 0f) }
+    }
+}
+
 private fun between(from: List<Float>, to: List<Float>, part: Float): List<Float> =
     from.zip(to) { a, b -> a + (b - a) * part }
 
@@ -307,6 +320,10 @@ private const val HIGHEST_Y = 108f
 private const val LOWEST_Y = 226f
 private const val MIN_MGDL = 40f
 private const val MAX_MGDL = 340f
+
+/** Side of the square around the standing cat, and where its feet are in it. */
+private const val PORTRAIT_SIZE = 82f
+private val PORTRAIT_FEET = Offset(34f, 75f)
 
 private const val LINE_START = -10f
 private const val CAT_X = 268f

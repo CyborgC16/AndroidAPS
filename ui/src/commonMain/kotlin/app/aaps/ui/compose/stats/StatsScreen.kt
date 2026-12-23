@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,11 +62,13 @@ import kotlinx.coroutines.launch
  *
  * @param viewModel ViewModel containing all statistics state and business logic
  * @param onNavigateBack Callback when back navigation is requested
+ * @param onOpenWeekStory Opens the story of the last week, told by the kitten
  */
 @Composable
 fun StatsScreen(
     viewModel: StatsViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onOpenWeekStory: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -92,6 +95,11 @@ fun StatsScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(CoreUiStrings.back)
                         )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onOpenWeekStory) {
+                        Icon(imageVector = Icons.Default.Pets, contentDescription = stringResource(UiStrings.week_story_title))
                     }
                 }
             )

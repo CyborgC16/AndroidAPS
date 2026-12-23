@@ -119,6 +119,8 @@ import app.aaps.ui.compose.tempTarget.TempTargetManagementViewModel
 import app.aaps.ui.compose.treatmentDialog.TreatmentDialogScreen
 import app.aaps.ui.compose.treatments.TreatmentsScreen
 import app.aaps.ui.compose.treatments.viewmodels.TreatmentsViewModel
+import app.aaps.ui.compose.weekStory.WeekStoryScreen
+import app.aaps.ui.compose.weekStory.WeekStoryViewModel
 import app.aaps.ui.compose.wizardDialog.WizardDialogScreen
 import app.aaps.ui.search.BuiltInSearchables
 import kotlinx.coroutines.launch
@@ -526,6 +528,15 @@ fun NavGraphBuilder.appNavGraph(
     composable(AppRoute.Stats.route) {
         StatsScreen(
             viewModel = statsViewModel,
+            onNavigateBack = { navController.safePopBackStack() },
+            onOpenWeekStory = { navController.navigate(AppRoute.WeekStory.route) }
+        )
+    }
+
+    composable(AppRoute.WeekStory.route) {
+        val weekStoryViewModel: WeekStoryViewModel = metroViewModel()
+        WeekStoryScreen(
+            viewModel = weekStoryViewModel,
             onNavigateBack = { navController.safePopBackStack() }
         )
     }

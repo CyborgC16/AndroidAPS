@@ -131,6 +131,8 @@ import app.aaps.ui.compose.stats.viewmodels.StatsViewModel
 import app.aaps.ui.compose.tempTarget.TempTargetManagementViewModel
 import app.aaps.ui.compose.treatments.viewmodels.TreatmentsViewModel
 import app.aaps.ui.compose.treatmentsSheet.TreatmentViewModel
+import app.aaps.ui.compose.weekStory.WeekStoryBanner
+import app.aaps.ui.compose.weekStory.WeekStoryViewModel
 import app.aaps.ui.search.BuiltInSearchables
 import app.aaps.ui.search.SearchIndexEntry
 import app.aaps.ui.search.SearchViewModel
@@ -221,6 +223,7 @@ class ComposeMainActivity : MetroAppCompatActivity() {
     private val tempTargetManagementViewModel: TempTargetManagementViewModel by viewModels()
     private val quickWizardManagementViewModel: QuickWizardManagementViewModel by viewModels()
     private val statsViewModel: StatsViewModel by viewModels()
+    private val weekStoryViewModel: WeekStoryViewModel by viewModels()
     private val profileHelperViewModel: ProfileHelperViewModel by viewModels()
     private val profileEditorViewModel: ProfileEditorViewModel by viewModels()
     private val profileManagementViewModel: ProfileManagementViewModel by viewModels()
@@ -589,7 +592,8 @@ class ComposeMainActivity : MetroAppCompatActivity() {
                         },
                         onRecreateActivity = { recreate() },
                         autoShowNotificationSheet = _autoShowNotifications.value && appLock.value == AppLockState.OPEN,
-                        onAutoShowConsumed = { _autoShowNotifications.value = false }
+                        onAutoShowConsumed = { _autoShowNotifications.value = false },
+                        homeCards = { WeekStoryBanner(viewModel = weekStoryViewModel, onOpen = { navController.navigate(AppRoute.WeekStory.route) }) }
                     )
                 },
             )

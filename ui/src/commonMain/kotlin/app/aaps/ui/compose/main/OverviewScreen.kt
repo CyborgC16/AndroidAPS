@@ -107,7 +107,9 @@ fun OverviewScreen(
     onRecreateActivity: () -> Unit,
     // Notification sheet, opened from outside when something important arrives
     autoShowNotificationSheet: Boolean,
-    onAutoShowConsumed: () -> Unit
+    onAutoShowConsumed: () -> Unit,
+    /** Cards at the top of the overview that open a screen of their own, which only the caller can navigate to. */
+    homeCards: @Composable () -> Unit = {}
 ) {
     val state by mainViewModel.uiState.collectAsStateWithLifecycle()
     val searchState by searchViewModel.uiState.collectAsStateWithLifecycle()
@@ -243,6 +245,7 @@ fun OverviewScreen(
             } else {
                 commandQueue.cancelAllBoluses(null)
             }
-        }
+        },
+        homeCards = homeCards
     )
 }

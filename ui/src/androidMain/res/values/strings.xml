@@ -406,5 +406,34 @@
     <string name="meal_photo_error_other_meal">The copied answer is an older one. Copy the answer to your last message.</string>
     <string name="meal_photo_error_no_food">Claude found no food with carbs in the photo.</string>
     <string name="meal_photo_error_bad_answer">The copied text could not be used. Copy the whole answer, or ask again.</string>
+    <string name="week_story_title">The kitten\'s week</string>
+    <string name="week_story_ready">The kitten\'s week is ready</string>
+    <string name="week_story_ready_desc">Read the good moments of the last seven days</string>
+    <string name="week_story_dates" comment="First and last day of the week. Example: 13/12 – 19/12">%1$s – %2$s</string>
+    <string name="week_story_calm">What a calm week! I walked almost without hills.</string>
+    <string name="week_story_mixed">Up and down, but we had good stretches of road.</string>
+    <string name="week_story_hard">This week the road was steep. It happens. I stayed close to you all the time.</string>
+    <string name="week_story_time_in_range">of the time in range</string>
+    <string name="week_story_below_above" comment="%1$s = share of the time below the range, %2$s = share of the time above it, both with the percent sign. Example: Below 2%, above 21%">Below %1$s, above %2$s</string>
+    <string name="week_story_previous" comment="Share of the time in range in the week before, with the percent sign. Example: The week before: 68%">The week before: %1$s</string>
+    <string name="week_story_measured" comment="Part of the week that has glucose readings, with the percent sign. Example: 84%">I have readings for %1$s of the week.</string>
+    <string name="week_story_moments">Good moments</string>
+    <string name="week_story_best_day">The best day</string>
+    <string name="week_story_day_in_range" comment="%1$s = day of the week or part of the day, %2$s = share of the time with the percent sign. Example: Wednesday, 88% in range">%1$s, %2$s in range</string>
+    <string name="week_story_nights">Quiet nights</string>
+    <string name="week_story_nights_detail" comment="%1$d = nights that were in range all the time, %2$d = nights with enough readings. Example: 4 of 7, always in range from midnight to 6">%1$d of %2$d, always in range from midnight to 6</string>
+    <string name="week_story_longest">The longest walk in range</string>
+    <string name="week_story_longest_detail" comment="%1$s = duration, %2$s = start, %3$s = end. Example: 14 h, from Tue 22:10 to Wed 12:30">%1$s, from %2$s to %3$s</string>
+    <string name="week_story_day_and_time" comment="%1$s = short name of the day, %2$s = time. Example: Tue 22:10">%1$s %2$s</string>
+    <string name="week_story_part">The best part of the day</string>
+    <string name="week_story_morning">Morning</string>
+    <string name="week_story_afternoon">Afternoon</string>
+    <string name="week_story_evening">Evening</string>
+    <string name="week_story_no_lows">Days without low values</string>
+    <string name="week_story_no_lows_detail" comment="%1$d = days without low values, %2$d = days with enough readings. Example: 5 of 7">%1$d of %2$d</string>
+    <string name="week_story_no_moments">No special moment this week, and that is fine. A new week starts now.</string>
+    <string name="week_story_not_enough">I slept too much this week: there are not enough readings to tell a story.</string>
+    <string name="week_story_note" comment="%1$s = the range with its unit. Example: 70–180 mg/dl">In range means %1$s. This is a memory of the week, not advice about therapy.</string>
+    <string name="week_story_range" comment="Lowest and highest value of the range, and the unit. Example: 70–180 mg/dl">%1$s–%2$s %3$s</string>
 
 </resources>
