@@ -94,8 +94,8 @@ internal val AppShapes = Shapes(
  *
  * @property container Fill of the area
  * @property content Text and icons on it
- * @property accent The part of the gauge that is filled, and the trend arrow
- * @property track The part of the gauge that is empty
+ * @property accent Strong color: the BG line and the label with the range
+ * @property track Soft color between the two: the hill below the BG line, the wave in a tile
  */
 data class FilledColors(
     val container: Color,
@@ -109,16 +109,17 @@ data class FilledColors(
  * on the treatment screens. They are the same in light and dark mode:
  * each one brings its own text color, so it reads the same on both backgrounds.
  *
- * The three BG fills differ in lightness too, not only in hue, for people who see colors differently.
+ * The BG fills are close in lightness, so the card also writes the range as a word.
  */
 object OverviewFills {
 
     private val ink = Color(0xFF14231F)
 
-    val bgInRange = FilledColors(container = Color(0xFF0F4A41), content = Color.White, accent = Color(0xFFFFC6DD), track = Color(0xFF2C6A5F))
-    val bgHigh = FilledColors(container = Color(0xFFF4A62A), content = Color(0xFF2A1A00), track = Color(0xFFD68A12))
-    val bgLow = FilledColors(container = Color(0xFFB3142B), content = Color.White, track = Color(0xFFD4495C))
-    val iob = FilledColors(container = Color(0xFFFFC6DD), content = ink)
-    val cob = FilledColors(container = Color(0xFFFFD86B), content = ink)
+    val bgInRange = FilledColors(container = Color(0xFFDFF5EA), content = ink, accent = Color(0xFF17806F), track = Color(0xFFA9DFC9))
+    val bgHigh = FilledColors(container = Color(0xFFFFECCB), content = ink, accent = Color(0xFF9A5600), track = Color(0xFFFFD08A))
+    val bgLow = FilledColors(container = Color(0xFFFFE1E4), content = ink, accent = Color(0xFFC41F34), track = Color(0xFFF7B9C0))
+    val bgOld = FilledColors(container = Color(0xFFE9EEEB), content = ink, accent = Color(0xFF5C6B66), track = Color(0xFFCBD5D0))
+    val iob = FilledColors(container = Color(0xFFFFC6DD), content = ink, track = Color(0xFFFFADCD))
+    val cob = FilledColors(container = Color(0xFFFFD86B), content = ink, track = Color(0xFFFFC93A))
     val sensitivity = FilledColors(container = Color(0xFFD5E8E1), content = ink)
 }
