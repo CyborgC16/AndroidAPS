@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** How the cat feels, from the BG. */
@@ -92,6 +93,7 @@ internal fun CatScene(
     seconds: () -> Float,
     modifier: Modifier = Modifier
 ) {
+    val layout = SceneLayout.CARD
     val shapes = remember { CatShapes() }
     var from by remember { mutableStateOf(curve.mgdl) }
     var to by remember { mutableStateOf(curve.mgdl) }
@@ -104,10 +106,11 @@ internal fun CatScene(
         progress.animateTo(1f, tween(MOVE_MILLIS))
     }
     Canvas(modifier = modifier) {
-        val unit = size.width / SCENE_WIDTH
+        val unit = size.width / layout.width
         scale(scale = unit, pivot = Offset.Zero) {
             drawScene(
-                heights = between(from, to, progress.value).map(::sceneY),
+                layout = layout,
+                heights = between(from, to, progress.value).map(layout::sceneY),
                 sceneHeight = size.height / unit,
                 curve = curve,
                 mood = mood,
@@ -122,13 +125,56 @@ internal fun CatScene(
 private fun between(from: List<Float>, to: List<Float>, part: Float): List<Float> =
     from.zip(to) { a, b -> a + (b - a) * part }
 
-/** Height on the scene for a BG value. Very low and very high values stay on the scene. */
-internal fun sceneY(mgdl: Float): Float =
-    LOWEST_Y - (mgdl.coerceIn(MIN_MGDL, MAX_MGDL) - MIN_MGDL) / (MAX_MGDL - MIN_MGDL) * (LOWEST_Y - HIGHEST_Y)
+/**
+ * One still picture of the scene, for places that cannot run an animation, like a home screen widget.
+ *
+ * @param unit Size of one scene unit in pixels
+ * @param time Picks the moment of the walk that is drawn, in seconds
+ */
+internal fun DrawScope.drawStillCatScene(layout: SceneLayout, unit: Float, curve: CatCurve, mood: CatMood, colors: FilledColors, time: Float) {
+    scale(scale = unit, pivot = Offset.Zero) {
+        drawScene(
+            layout = layout,
+            heights = curve.mgdl.map(layout::sceneY),
+            sceneHeight = size.height / unit,
+            curve = curve,
+            mood = mood,
+            colors = colors,
+            time = time,
+            shapes = CatShapes()
+        )
+    }
+}
 
-private fun stepX(step: Float): Float = LINE_START + step * STEP_WIDTH
+/**
+ * Where the parts of the scene are, in scene units. The cat has the same size in every layout.
+ *
+ * @property width Width of the scene
+ * @property highestY Height of the line for the highest BG that is shown
+ * @property lowestY Height of the line for the lowest BG that is shown
+ * @property hasSun False where the numbers need the place of the sun
+ */
+internal class SceneLayout(val width: Float, private val highestY: Float, private val lowestY: Float, val hasSun: Boolean = true) {
+
+    /** The cat, and with it the current BG. */
+    val catX = width - CAT_ROOM
+    val stepWidth = (catX - LINE_START) / CAT_CURVE_STEPS
+
+    /** Height on the scene for a BG value. Very low and very high values stay on the scene. */
+    fun sceneY(mgdl: Float): Float =
+        lowestY - (mgdl.coerceIn(MIN_MGDL, MAX_MGDL) - MIN_MGDL) / (MAX_MGDL - MIN_MGDL) * (lowestY - highestY)
+
+    fun stepX(step: Float): Float = LINE_START + step * stepWidth
+
+    companion object {
+
+        /** The card on the overview. The line is below the numbers, so it does not run through them. */
+        val CARD = SceneLayout(width = 360f, highestY = 108f, lowestY = 226f)
+    }
+}
 
 private fun DrawScope.drawScene(
+    layout: SceneLayout,
     heights: List<Float>,
     sceneHeight: Float,
     curve: CatCurve,
@@ -137,13 +183,14 @@ private fun DrawScope.drawScene(
     time: Float,
     shapes: CatShapes
 ) {
-    drawCircle(SUN, radius = 15f, center = Offset(334f, 28f))
+    val catX = layout.catX
+    if (layout.hasSun) drawCircle(SUN, radius = 15f, center = Offset(layout.width - 26f, 28f))
     drawCloud(time, shapes)
 
     val now = heights.last()
-    val hill = smoothPath(heights, 0, heights.lastIndex)
-    hill.lineTo(SCENE_WIDTH, now)
-    hill.lineTo(SCENE_WIDTH, sceneHeight)
+    val hill = layout.smoothPath(heights, 0, heights.lastIndex)
+    hill.lineTo(layout.width, now)
+    hill.lineTo(layout.width, sceneHeight)
     hill.lineTo(LINE_START, sceneHeight)
     hill.close()
     drawPath(hill, colors.track)
@@ -157,32 +204,33 @@ private fun DrawScope.drawScene(
         }
         var end = start
         while (end < heights.lastIndex && curve.measured[end + 1]) end++
-        if (end > start) drawPath(smoothPath(heights, start, end), colors.accent, style = Stroke(6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (end > start) drawPath(layout.smoothPath(heights, start, end), colors.accent, style = Stroke(6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         start = end + 1
     }
 
-    val grassWidth = CAT_X - LINE_START
-    repeat(GRASS_COUNT) { index ->
-        val x = LINE_START + (index * grassWidth / GRASS_COUNT - time * GRASS_SPEED).mod(grassWidth)
-        translate(x, heightAt(heights, x) - 1f) { drawPath(shapes.grass, GRASS, style = Stroke(2.5f, cap = StrokeCap.Round)) }
+    val grassWidth = catX - LINE_START
+    val grassCount = (grassWidth / GRASS_GAP).roundToInt().coerceAtLeast(1)
+    repeat(grassCount) { index ->
+        val x = LINE_START + (index * grassWidth / grassCount - time * GRASS_SPEED).mod(grassWidth)
+        translate(x, layout.heightAt(heights, x) - 1f) { drawPath(shapes.grass, GRASS, style = Stroke(2.5f, cap = StrokeCap.Round)) }
     }
 
     if (mood != CatMood.ASLEEP) {
-        curve.predictions.forEach { drawCircle(colors.accent, radius = 2f, center = Offset(stepX(CAT_CURVE_STEPS + it.steps), sceneY(it.mgdl)), alpha = 0.45f) }
+        curve.predictions.forEach { drawCircle(colors.accent, radius = 2f, center = Offset(layout.stepX(CAT_CURVE_STEPS + it.steps), layout.sceneY(it.mgdl)), alpha = 0.45f) }
     }
 
-    val slope = (atan2(now - heights[heights.lastIndex - 2], 2 * STEP_WIDTH) * DEGREES).coerceIn(-MAX_SLOPE, MAX_SLOPE)
+    val slope = (atan2(now - heights[heights.lastIndex - 2], 2 * layout.stepWidth) * DEGREES).coerceIn(-MAX_SLOPE, MAX_SLOPE)
     val stride = time * STRIDE_SPEED
     val bounce = if (mood == CatMood.ASLEEP) 0f else abs(sin(stride)) * 2f
     withTransform({
-        translate(CAT_X - 6f, now - 2f - bounce)
+        translate(catX - 6f, now - 2f - bounce)
         rotate(slope * 0.7f, Offset.Zero)
         scale(CAT_SCALE, CAT_SCALE, Offset.Zero)
     }) { drawCat(shapes, mood, time, stride) }
 
     if (mood == CatMood.ASLEEP) {
         repeat(3) { index ->
-            translate(CAT_X + 34f + index * 14f, now - 82f - index * 5f) { drawPath(shapes.snore, colors.accent, style = Stroke(2.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+            translate(catX + 34f + index * 14f, now - 82f - index * 5f) { drawPath(shapes.snore, colors.accent, style = Stroke(2.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
         }
     }
 }
@@ -254,7 +302,7 @@ private fun DrawScope.drawHead(shapes: CatShapes, mood: CatMood, time: Float) {
 }
 
 /** A soft line through the heights from step [start] to step [end]. */
-private fun smoothPath(heights: List<Float>, start: Int, end: Int): Path = Path().apply {
+private fun SceneLayout.smoothPath(heights: List<Float>, start: Int, end: Int): Path = Path().apply {
     moveTo(stepX(start.toFloat()), heights[start])
     for (i in start + 1 until end) {
         quadraticTo(stepX(i.toFloat()), heights[i], stepX(i + 0.5f), (heights[i] + heights[i + 1]) / 2)
@@ -262,8 +310,8 @@ private fun smoothPath(heights: List<Float>, start: Int, end: Int): Path = Path(
     lineTo(stepX(end.toFloat()), heights[end])
 }
 
-private fun heightAt(heights: List<Float>, x: Float): Float {
-    val step = ((x - LINE_START) / STEP_WIDTH).coerceIn(0f, heights.lastIndex.toFloat())
+private fun SceneLayout.heightAt(heights: List<Float>, x: Float): Float {
+    val step = ((x - LINE_START) / stepWidth).coerceIn(0f, heights.lastIndex.toFloat())
     val index = step.toInt().coerceAtMost(heights.lastIndex - 1)
     return heights[index] + (heights[index + 1] - heights[index]) * (step - index)
 }
@@ -296,27 +344,21 @@ private class CatShapes {
     private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 }
 
-/** Width of the scene in its own units. It is scaled to the width of the card. */
-private const val SCENE_WIDTH = 360f
-
-/** Shape of the scene, width by height. */
+/** Shape of the scene on the card, width by height. */
 internal const val SCENE_RATIO = 1.5f
 
-// Below the numbers on the card, so the line does not run through them
-private const val HIGHEST_Y = 108f
-private const val LOWEST_Y = 226f
 private const val MIN_MGDL = 40f
 private const val MAX_MGDL = 340f
 
 private const val LINE_START = -10f
-private const val CAT_X = 268f
-private const val STEP_WIDTH = (CAT_X - LINE_START) / CAT_CURVE_STEPS
+/** From the feet of the cat to the right edge. */
+private const val CAT_ROOM = 92f
 private const val CAT_SCALE = 1.22f
 /** A sudden jump of BG must not tip the cat over. */
 private const val MAX_SLOPE = 30f
 private const val STRIDE_SPEED = 7f
 
-private const val GRASS_COUNT = 8
+private const val GRASS_GAP = 35f
 private const val GRASS_SPEED = 26f
 
 private const val CLOUD_START = 265f

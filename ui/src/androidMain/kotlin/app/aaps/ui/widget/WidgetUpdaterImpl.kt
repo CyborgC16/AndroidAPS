@@ -20,6 +20,7 @@ import app.aaps.core.interfaces.logging.LTag
 import app.aaps.core.interfaces.widget.WidgetUpdater
 import app.aaps.ui.widget.glance.AapsGlanceWidget
 import app.aaps.ui.widget.glance.BgGraphGlanceWidget
+import app.aaps.ui.widget.glance.CatGlanceWidget
 import app.aaps.ui.widget.glance.CompactBgGlanceWidget
 import app.aaps.ui.widget.glance.GlucoseCircleGlanceWidget
 import dev.zacsweers.metro.AppScope
@@ -106,6 +107,7 @@ class WidgetUpdaterImpl(
                 render(BgGraphGlanceWidget())
                 render(CompactBgGlanceWidget())
                 render(GlucoseCircleGlanceWidget())
+                render(CatGlanceWidget())
             }
             runCatching { triggerSmallWidgetUpdate() }
                 .onFailure { aapsLogger.error(LTag.WIDGET, "updateSmallWidget failed: ${it.message}", it) }

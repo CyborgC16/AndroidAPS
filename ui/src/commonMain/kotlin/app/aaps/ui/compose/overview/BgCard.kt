@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -183,42 +184,46 @@ private fun TrendArrows(arrow: TrendArrow, color: Color) {
             // More arrows get narrower boxes, so three of them still fit on a small phone
             val width = if (indicator.triangleCount == 1) AapsSpacing.bgCardArrowSize else AapsSpacing.bgCardArrowSize * NARROW_ARROW
             Canvas(modifier = Modifier.size(width = width, height = AapsSpacing.bgCardArrowSize)) {
-                val stroke = AapsSpacing.bgCardArrowStrokeWidth.toPx()
-                val half = size.height / 2 - stroke / 2
-                val head = half * ARROW_HEAD
-                val tip = Offset(center.x + half, center.y)
-                rotate(indicator.centerAngle) {
-                    drawLine(color, Offset(center.x - half, center.y), tip, stroke, StrokeCap.Round)
-                    drawLine(color, Offset(tip.x - head, tip.y - head), tip, stroke, StrokeCap.Round)
-                    drawLine(color, Offset(tip.x - head, tip.y + head), tip, stroke, StrokeCap.Round)
-                }
+                drawTrendArrow(center, size.height, indicator.centerAngle, AapsSpacing.bgCardArrowStrokeWidth.toPx(), color)
             }
         }
     }
 }
 
-private fun BgRange.toFill(): FilledColors = when (this) {
+/** One arrow that fills a square of [side] around [center] and points to [angle], where 0 is to the right. */
+internal fun DrawScope.drawTrendArrow(center: Offset, side: Float, angle: Float, stroke: Float, color: Color) {
+    val half = side / 2 - stroke / 2
+    val head = half * ARROW_HEAD
+    val tip = Offset(center.x + half, center.y)
+    rotate(angle, pivot = center) {
+        drawLine(color, Offset(center.x - half, center.y), tip, stroke, StrokeCap.Round)
+        drawLine(color, Offset(tip.x - head, tip.y - head), tip, stroke, StrokeCap.Round)
+        drawLine(color, Offset(tip.x - head, tip.y + head), tip, stroke, StrokeCap.Round)
+    }
+}
+
+internal fun BgRange.toFill(): FilledColors = when (this) {
     BgRange.HIGH     -> OverviewFills.bgHigh
     BgRange.IN_RANGE -> OverviewFills.bgInRange
     BgRange.LOW      -> OverviewFills.bgLow
 }
 
-private fun BgRange.toMood(): CatMood = when (this) {
+internal fun BgRange.toMood(): CatMood = when (this) {
     BgRange.HIGH     -> CatMood.HIGH
     BgRange.IN_RANGE -> CatMood.IN_RANGE
     BgRange.LOW      -> CatMood.LOW
 }
 
-private fun BgRange.word(): TextRef = when (this) {
+internal fun BgRange.word(): TextRef = when (this) {
     BgRange.HIGH     -> CoreUiStrings.high
-    BgRange.IN_RANGE -> CoreUiStrings.in_range
+    BgRange.IN_RANGE -> UiStrings.cat_in_range
     BgRange.LOW      -> CoreUiStrings.low
 }
 
-private const val NO_BG_TEXT = "---"
+internal const val NO_BG_TEXT = "---"
 
 /** The value is this much larger than in the BG circle. */
 private const val VALUE_SCALE = 1.2f
 
 private const val ARROW_HEAD = 0.7f
-private const val NARROW_ARROW = 0.6f
+internal const val NARROW_ARROW = 0.6f
