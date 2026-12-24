@@ -7,8 +7,8 @@ import androidx.test.core.app.ApplicationProvider
 import app.aaps.core.data.model.TrendArrow
 import app.aaps.core.interfaces.overview.graph.BgRange
 import app.aaps.core.ui.compose.OverviewFills
-import app.aaps.ui.compose.overview.CAT_CURVE_STEPS
-import app.aaps.ui.compose.overview.CatCurve
+import app.aaps.ui.compose.overview.KOALA_CURVE_STEPS
+import app.aaps.ui.compose.overview.KoalaCurve
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,9 +19,9 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "xhdpi")
-class CatBitmapRendererTest {
+class KoalaBitmapRendererTest {
 
-    private val renderer = CatBitmapRenderer(ApplicationProvider.getApplicationContext<Context>())
+    private val renderer = KoalaBitmapRenderer(ApplicationProvider.getApplicationContext<Context>())
 
     private fun state(
         bgText: String = "124",
@@ -30,7 +30,7 @@ class CatBitmapRendererTest {
         isOutdated: Boolean = false,
         trendArrow: TrendArrow? = TrendArrow.FLAT,
         timestamp: Long = 1_700_000_000_000L
-    ) = CatWidgetState(
+    ) = KoalaWidgetState(
         bgText = bgText,
         range = range,
         isOutdated = isOutdated,
@@ -39,12 +39,12 @@ class CatBitmapRendererTest {
         deltaText = if (isOutdated) null else "+3",
         timeText = "14:32",
         timestamp = timestamp,
-        curve = CatCurve(List(CAT_CURVE_STEPS + 1) { mgdl }, List(CAT_CURVE_STEPS + 1) { true }, emptyList()),
+        curve = KoalaCurve(List(KOALA_CURVE_STEPS + 1) { mgdl }, List(KOALA_CURVE_STEPS + 1) { true }, emptyList()),
         spoken = ""
     )
 
-    /** Below the round corner, where nothing but the sky is drawn. */
-    private fun Bitmap.sky() = getPixel(2, height / 2)
+    /** The color that is there most along the top. Trunks and leaves cover only small parts of it. */
+    private fun Bitmap.sky() = (0 until width).map { getPixel(it, 3) }.groupingBy { it }.eachCount().maxBy { it.value }.key
 
     @Test
     fun colorTellsTheRangeAndAnOldReading() {
@@ -75,9 +75,9 @@ class CatBitmapRendererTest {
         }
     }
 
-    /** An old reading must not look live, so its cat does not walk. */
+    /** An old reading must not look live, so its koala does not walk. */
     @Test
-    fun theCatWalksWithEachReadingButSleepsWhenItIsOld() {
+    fun theKoalaWalksWithEachReadingButSleepsWhenItIsOld() {
         val next = 1_700_000_300_000L
         assertThat(renderer.render(340f, 160f, state()).sameAs(renderer.render(340f, 160f, state(timestamp = next)))).isFalse()
         assertThat(renderer.render(340f, 160f, state(isOutdated = true)).sameAs(renderer.render(340f, 160f, state(isOutdated = true, timestamp = next)))).isTrue()

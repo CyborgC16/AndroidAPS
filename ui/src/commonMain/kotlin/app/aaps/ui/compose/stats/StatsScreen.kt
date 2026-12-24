@@ -62,7 +62,7 @@ import kotlinx.coroutines.launch
  *
  * @param viewModel ViewModel containing all statistics state and business logic
  * @param onNavigateBack Callback when back navigation is requested
- * @param onOpenWeekStory Opens the story of the last week, told by the kitten
+ * @param onOpenWeekStory Opens the story of the last week, told by the koala
  */
 @Composable
 fun StatsScreen(

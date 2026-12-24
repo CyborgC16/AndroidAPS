@@ -81,7 +81,7 @@
 
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/cat_widget_info" />
+                android:resource="@xml/koala_widget_info" />
         </receiver>
 
         <receiver

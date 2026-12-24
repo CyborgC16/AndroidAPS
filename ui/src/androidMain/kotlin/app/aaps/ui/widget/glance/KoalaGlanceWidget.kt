@@ -21,8 +21,8 @@ import androidx.glance.layout.fillMaxSize
 import app.aaps.core.interfaces.configuration.awaitInitialized
 import app.aaps.ui.compose.overview.NO_BG_TEXT
 
-/** Home screen widget with the kitten of the overview card, the BG and the trend. Drawn for each widget size ([SizeMode.Exact]). */
-class CatGlanceWidget : GlanceAppWidget() {
+/** Home screen widget with the koala of the overview card, the BG and the trend. Drawn for each widget size ([SizeMode.Exact]). */
+class KoalaGlanceWidget : GlanceAppWidget() {
 
     override val sizeMode: SizeMode = SizeMode.Exact
 
@@ -30,7 +30,7 @@ class CatGlanceWidget : GlanceAppWidget() {
         val deps = WidgetDependencies.from(context)
         // See AapsGlanceWidget: `done` alone is true during a settings import, awaitInitialized is not.
         val ready = deps.config.awaitInitialized(AWAIT_INIT_TIMEOUT_MS)
-        val state = if (ready) deps.catWidgetStateLoader.loadState() else null
+        val state = if (ready) deps.koalaWidgetStateLoader.loadState() else null
         provideContent { CatContent(state) }
     }
 
@@ -41,11 +41,11 @@ class CatGlanceWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun CatContent(state: CatWidgetState?) {
+private fun CatContent(state: KoalaWidgetState?) {
     val context = LocalContext.current
     val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
     val size = LocalSize.current
-    val bitmap = remember(state, size) { CatBitmapRenderer(context).render(size.width.value, size.height.value, state) }
+    val bitmap = remember(state, size) { KoalaBitmapRenderer(context).render(size.width.value, size.height.value, state) }
     Box(
         modifier = GlanceModifier
             .fillMaxSize()

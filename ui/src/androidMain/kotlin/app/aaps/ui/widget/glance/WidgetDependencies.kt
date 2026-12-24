@@ -24,7 +24,7 @@ class WidgetDependencies {
 
     @Inject lateinit var widgetStateLoader: WidgetStateLoader
     @Inject lateinit var bgGraphStateLoader: BgGraphStateLoader
-    @Inject lateinit var catWidgetStateLoader: CatWidgetStateLoader
+    @Inject lateinit var koalaWidgetStateLoader: KoalaWidgetStateLoader
     @Inject lateinit var config: Config
 
     companion object {

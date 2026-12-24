@@ -4,7 +4,7 @@ import app.aaps.core.data.model.GV
 import app.aaps.core.data.model.SourceSensor
 import app.aaps.core.data.model.TrendArrow
 import app.aaps.core.data.time.T
-import app.aaps.ui.compose.overview.CAT_CURVE_STEPS
+import app.aaps.ui.compose.overview.KOALA_CURVE_STEPS
 import com.google.common.truth.Truth.assertThat
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -134,7 +134,7 @@ internal class WeekStoryTest {
         assertThat(story.measured).isWithin(0.001).of(5 / 7.0)
         assertThat(story.moment<WeekMoment.CalmNights>()).isEqualTo(WeekMoment.CalmNights(5, 5))
         assertThat(story.curve.measured.last()).isFalse()
-        assertThat(story.curve.mgdl).hasSize(CAT_CURVE_STEPS + 1)
+        assertThat(story.curve.mgdl).hasSize(KOALA_CURVE_STEPS + 1)
     }
 
     @Test

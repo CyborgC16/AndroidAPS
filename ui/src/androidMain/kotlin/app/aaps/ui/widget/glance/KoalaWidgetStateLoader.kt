@@ -15,13 +15,13 @@ import app.aaps.core.ui.CoreUiStrings
 import app.aaps.core.ui.compose.leftToRightText
 import app.aaps.core.ui.extensions.directionToDescription
 import app.aaps.ui.UiStrings
-import app.aaps.ui.compose.overview.CatCurve
-import app.aaps.ui.compose.overview.catCurve
+import app.aaps.ui.compose.overview.KoalaCurve
+import app.aaps.ui.compose.overview.koalaCurve
 import app.aaps.ui.compose.overview.word
 import dev.zacsweers.metro.Inject
 
 /**
- * What the cat widget shows. Texts are ready to draw, in the units of the user.
+ * What the koala widget shows. Texts are ready to draw, in the units of the user.
  *
  * With an old reading [trendArrow] and [deltaText] are null: they say where BG was going then, not now.
  *
@@ -30,7 +30,7 @@ import dev.zacsweers.metro.Inject
  * @property timestamp Time of the reading, picks the step of the walk that is drawn
  * @property spoken The whole widget as one sentence for a screen reader
  */
-internal data class CatWidgetState(
+internal data class KoalaWidgetState(
     val bgText: String,
     val range: BgRange,
     val isOutdated: Boolean,
@@ -39,13 +39,13 @@ internal data class CatWidgetState(
     val deltaText: String?,
     val timeText: String,
     val timestamp: Long,
-    val curve: CatCurve,
+    val curve: KoalaCurve,
     val spoken: String
 )
 
-/** Reads the current BG for the cat widget. The cache is a provider for the same reason as in [BgGraphStateLoader]. */
+/** Reads the current BG for the koala widget. The cache is a provider for the same reason as in [BgGraphStateLoader]. */
 @Inject
-class CatWidgetStateLoader(
+class KoalaWidgetStateLoader(
     private val cacheProvider: () -> OverviewDataCache,
     private val profileUtil: ProfileUtil,
     private val lastBgData: LastBgData,
@@ -57,7 +57,7 @@ class CatWidgetStateLoader(
 ) {
 
     /** Null without any reading. */
-    internal fun loadState(): CatWidgetState? {
+    internal fun loadState(): KoalaWidgetState? {
         val lastBg = lastBgData.lastBg() ?: return null
         val isOutdated = !lastBgData.isActualBg()
         val range = when {
@@ -77,7 +77,7 @@ class CatWidgetStateLoader(
             deltaText?.let { rh.gs(UiStrings.a11y_bg_delta, it) },
             timeText
         ).joinToString(", ")
-        return CatWidgetState(
+        return KoalaWidgetState(
             bgText = bgText,
             range = range,
             isOutdated = isOutdated,
@@ -86,7 +86,7 @@ class CatWidgetStateLoader(
             deltaText = deltaText,
             timeText = timeText,
             timestamp = lastBg.timestamp,
-            curve = catCurve(
+            curve = koalaCurve(
                 now = lastBg.timestamp,
                 current = lastBg.recalculated,
                 readings = cacheProvider().bucketedDataFlow.value,

@@ -4,8 +4,8 @@ import app.aaps.core.data.configuration.Constants
 import app.aaps.core.data.model.GV
 import app.aaps.core.data.time.T
 import app.aaps.core.interfaces.utils.MidnightTime
-import app.aaps.ui.compose.overview.CAT_CURVE_STEPS
-import app.aaps.ui.compose.overview.CatCurve
+import app.aaps.ui.compose.overview.KOALA_CURVE_STEPS
+import app.aaps.ui.compose.overview.KoalaCurve
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
@@ -47,7 +47,7 @@ internal enum class DayPart(val hours: IntRange) {
 }
 
 /**
- * What the kitten tells about one week.
+ * What the koala tells about one week.
  *
  * It only looks back at the glucose values. It knows nothing about insulin, and nothing reads it to
  * decide about therapy.
@@ -62,7 +62,7 @@ internal data class WeekStory(
     val previousInRange: Double?,
     val tone: WeekTone,
     val moments: List<WeekMoment>,
-    val curve: CatCurve
+    val curve: KoalaCurve
 )
 
 /** The last week that is over: it ends at the start of the last Sunday, which is today on a Sunday. */
@@ -207,15 +207,15 @@ private fun RangeShares.isGood(): Boolean = inRange >= GOOD_TIME && below < FEW_
 
 private fun hour(time: Long, zone: TimeZone): Int = Instant.fromEpochMilliseconds(time).toLocalDateTime(zone).hour
 
-/** The whole week as the hill the cat walks on: the average of each step, about seven hours long. */
-private fun weekCurve(pieces: List<Piece>, week: StoryWeek): CatCurve {
-    val steps = CAT_CURVE_STEPS + 1
+/** The whole week as the branch the koala walks on: the average of each step, about seven hours long. */
+private fun weekCurve(pieces: List<Piece>, week: StoryWeek): KoalaCurve {
+    val steps = KOALA_CURVE_STEPS + 1
     val byStep = pieces.groupBy { ((it.start - week.from) * steps / (week.to - week.from)).toInt() }
     val averages = (0 until steps).map { step -> byStep[step]?.map { it.mgdl }?.average()?.toFloat() }
     // The hill stays flat over a step without readings, and has no line there
     var last = averages.firstNotNullOf { it }
     val heights = averages.map { average -> (average ?: last).also { last = it } }
-    return CatCurve(mgdl = heights, measured = averages.map { it != null }, predictions = emptyList())
+    return KoalaCurve(mgdl = heights, measured = averages.map { it != null }, predictions = emptyList())
 }
 
 internal val NIGHT_HOURS = 0..5

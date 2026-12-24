@@ -48,7 +48,7 @@ import app.aaps.ui.UiStrings
 import app.aaps.ui.compose.components.bgSpokenDescription
 
 /**
- * Current BG on the phone overview: the value on a small moving scene, where a kitten walks on the BG line.
+ * Current BG on the phone overview: the value on a small moving scene, where a koala walks on a branch that follows the BG.
  *
  * The whole card takes the color of the range (low, in range, high), so the state reads from far away. The
  * range is also written as a word, and the trend is an arrow, so color is never the only sign. With an old
@@ -58,7 +58,7 @@ import app.aaps.ui.compose.components.bgSpokenDescription
  * @param bgInfo Current BG, or null when there is no reading
  * @param timeAgoText Text like "2 min ago", from `DateUtil.minAgo`
  * @param readings BG of the last hours in the units of the user, for the line
- * @param predictions Predicted BG in the units of the user, shown as dots in front of the cat
+ * @param predictions Predicted BG in the units of the user, shown as dots in front of the koala
  */
 @Composable
 fun BgCard(
@@ -86,11 +86,11 @@ fun BgCard(
     }
 
     val colors = if (bgInfo.isOutdated) OverviewFills.bgOld else bgInfo.bgRange.toFill()
-    val mood = if (bgInfo.isOutdated) CatMood.ASLEEP else bgInfo.bgRange.toMood()
+    val mood = if (bgInfo.isOutdated) KoalaMood.ASLEEP else bgInfo.bgRange.toMood()
     val profileUtil = LocalProfileUtil.current
     val units = profileUtil.units
     val curve = remember(bgInfo.timestamp, bgInfo.bgValue, readings, predictions, units) {
-        catCurve(now = bgInfo.timestamp, current = profileUtil.convertToMgdl(bgInfo.bgValue, units), readings = readings, predictions = predictions) {
+        koalaCurve(now = bgInfo.timestamp, current = profileUtil.convertToMgdl(bgInfo.bgValue, units), readings = readings, predictions = predictions) {
             profileUtil.convertToMgdl(it, units)
         }
     }
@@ -113,10 +113,10 @@ fun BgCard(
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { contentDescription = description }
     ) {
-        // Time runs from left to right in every language, as in the graphs, and the numbers stay clear of the cat
+        // Time runs from left to right in every language, as in the graphs, and the numbers stay clear of the koala
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box {
-                CatScene(
+                KoalaScene(
                     curve = curve,
                     mood = mood,
                     colors = colors,
@@ -208,15 +208,15 @@ internal fun BgRange.toFill(): FilledColors = when (this) {
     BgRange.LOW      -> OverviewFills.bgLow
 }
 
-internal fun BgRange.toMood(): CatMood = when (this) {
-    BgRange.HIGH     -> CatMood.HIGH
-    BgRange.IN_RANGE -> CatMood.IN_RANGE
-    BgRange.LOW      -> CatMood.LOW
+internal fun BgRange.toMood(): KoalaMood = when (this) {
+    BgRange.HIGH     -> KoalaMood.HIGH
+    BgRange.IN_RANGE -> KoalaMood.IN_RANGE
+    BgRange.LOW      -> KoalaMood.LOW
 }
 
 internal fun BgRange.word(): TextRef = when (this) {
     BgRange.HIGH     -> CoreUiStrings.high
-    BgRange.IN_RANGE -> UiStrings.cat_in_range
+    BgRange.IN_RANGE -> UiStrings.koala_in_range
     BgRange.LOW      -> CoreUiStrings.low
 }
 

@@ -34,8 +34,8 @@ import app.aaps.core.ui.compose.AapsSpacing
 import app.aaps.core.ui.compose.OverviewFills
 import app.aaps.core.ui.compose.stringResource
 import app.aaps.ui.UiStrings
-import app.aaps.ui.compose.overview.CatMood
-import app.aaps.ui.compose.overview.CatPortrait
+import app.aaps.ui.compose.overview.KoalaMood
+import app.aaps.ui.compose.overview.KoalaPortrait
 import app.aaps.ui.compose.overview.rememberSceneClock
 
 /** The card on the overview that says that the story of the week is ready. It is there on Sunday and Monday, until opened or closed. */
@@ -76,7 +76,7 @@ internal fun WeekStoryBannerContent(onOpen: () -> Unit, onClose: () -> Unit, mod
             horizontalArrangement = Arrangement.spacedBy(AapsSpacing.medium),
             modifier = Modifier.padding(start = AapsSpacing.large, top = AapsSpacing.medium, bottom = AapsSpacing.medium)
         ) {
-            CatPortrait(mood = CatMood.IN_RANGE, seconds = { clock.value }, modifier = Modifier.size(AapsSpacing.catPortraitSize))
+            KoalaPortrait(mood = KoalaMood.IN_RANGE, seconds = { clock.value }, modifier = Modifier.size(AapsSpacing.koalaPortraitSize))
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = stringResource(UiStrings.week_story_ready), style = MaterialTheme.typography.titleMedium)
                 Text(text = stringResource(UiStrings.week_story_ready_desc), style = MaterialTheme.typography.bodyMedium)

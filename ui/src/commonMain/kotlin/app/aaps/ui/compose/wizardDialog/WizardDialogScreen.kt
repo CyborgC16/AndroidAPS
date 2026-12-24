@@ -843,7 +843,7 @@ private class WizardInputScrollAnchor(private val scrollState: ScrollState) {
  */
 @Composable
 private fun ResultCard(uiState: WizardDialogUiState, onClick: () -> Unit) {
-    val colors = OverviewFills.iob
+    val colors = OverviewFills.calculator
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.extraLarge,

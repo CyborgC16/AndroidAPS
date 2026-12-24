@@ -6,8 +6,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import app.aaps.ui.compose.overview.CAT_CURVE_STEPS
-import app.aaps.ui.compose.overview.CatCurve
+import app.aaps.ui.compose.overview.KOALA_CURVE_STEPS
+import app.aaps.ui.compose.overview.KoalaCurve
 import app.aaps.ui.compose.testing.AapsScreenFixture
 import app.aaps.ui.compose.testing.setAapsContent
 import com.google.common.truth.Truth.assertThat
@@ -36,7 +36,7 @@ class WeekStoryScreenTest {
         previousInRange = 0.65,
         tone = WeekTone.CALM,
         moments = listOf(WeekMoment.BestDay(day = 0L, inRange = 0.9), WeekMoment.CalmNights(nights = 4, measured = 6)),
-        curve = CatCurve(mgdl = List(CAT_CURVE_STEPS + 1) { 120f }, measured = List(CAT_CURVE_STEPS + 1) { true }, predictions = emptyList())
+        curve = KoalaCurve(mgdl = List(KOALA_CURVE_STEPS + 1) { 120f }, measured = List(KOALA_CURVE_STEPS + 1) { true }, predictions = emptyList())
     )
 
     @Before
@@ -83,7 +83,7 @@ class WeekStoryScreenTest {
 
         compose.onNodeWithContentDescription("Close").performClick()
         assertThat(opened to closed).isEqualTo(0 to 1)
-        compose.onNodeWithText("The kitten's week is ready").performClick()
+        compose.onNodeWithText("The koala's week is ready").performClick()
         assertThat(opened to closed).isEqualTo(1 to 1)
     }
 }

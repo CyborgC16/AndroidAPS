@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian texts of the koala on the overview and in the widget, written by hand and not by Crowdin. The English ones are in values/strings.xml. -->
+<resources>
+    <string name="koala_in_range">Nell\'intervallo</string>
+    <string name="widget_koala_description">Glicemia AAPS con koala</string>
+</resources>

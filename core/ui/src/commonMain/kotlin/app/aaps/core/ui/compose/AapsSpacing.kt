@@ -48,8 +48,8 @@ object AapsSpacing {
     val sheetTileMinHeight = 112.dp
     val iconBoxSize = 44.dp
 
-    // The kitten beside a text
-    val catPortraitSize = 72.dp
+    // The koala beside a text
+    val koalaPortraitSize = 72.dp
 
     // Trend arrow drawn next to a BG value
     val trendArrowSize = 20.dp

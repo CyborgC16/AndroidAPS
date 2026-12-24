@@ -30,7 +30,7 @@ import org.mockito.quality.Strictness
 
 @ExtendWith(MockitoExtension::class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-class CatWidgetStateLoaderTest {
+class KoalaWidgetStateLoaderTest {
 
     @Mock lateinit var cache: OverviewDataCache
     @Mock lateinit var profileUtil: ProfileUtil
@@ -42,7 +42,7 @@ class CatWidgetStateLoaderTest {
     @Mock lateinit var dateUtil: DateUtil
 
     private val rh = generatedTextResolver("ui" to UiStringsValues::textOf)
-    private lateinit var loader: CatWidgetStateLoader
+    private lateinit var loader: KoalaWidgetStateLoader
 
     private val timestamp = 1_700_000_000_000L
 
@@ -56,7 +56,7 @@ class CatWidgetStateLoaderTest {
         whenever(iobCobCalculator.ads).thenReturn(ads)
         whenever(trendCalculator.getTrendArrow(any())).thenReturn(TrendArrow.SINGLE_DOWN)
         whenever(dateUtil.timeString(timestamp)).thenReturn("14:32")
-        loader = CatWidgetStateLoader({ cache }, profileUtil, lastBgData, trendCalculator, iobCobCalculator, glucoseStatusProvider, dateUtil, rh)
+        loader = KoalaWidgetStateLoader({ cache }, profileUtil, lastBgData, trendCalculator, iobCobCalculator, glucoseStatusProvider, dateUtil, rh)
     }
 
     @Test

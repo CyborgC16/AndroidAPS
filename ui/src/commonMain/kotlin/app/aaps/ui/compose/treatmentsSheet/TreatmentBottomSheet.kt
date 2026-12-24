@@ -303,7 +303,7 @@ private fun CalculatorTile(onClick: () -> Unit) {
     // Not offered to a client whose role cannot use it: the master would refuse it.
     if (!LocalClientRole.current.allows(elementType.role)) return
     val enabled = elementType.isUsable()
-    val colors = OverviewFills.iob
+    val colors = OverviewFills.calculator
     Surface(
         onClick = onClick,
         enabled = enabled,

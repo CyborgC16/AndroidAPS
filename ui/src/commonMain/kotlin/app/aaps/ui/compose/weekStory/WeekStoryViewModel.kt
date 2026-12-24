@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /**
- * The kitten's story of the last week, and the card on the overview that announces it on Sunday.
+ * The koala's story of the last week, and the card on the overview that announces it on Sunday.
  *
  * It only reads glucose values from the database of this phone. Nothing is sent anywhere.
  */

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="week_story_title">La settimana del gattino</string>
-    <string name="week_story_ready">La settimana del gattino è pronta</string>
+    <string name="week_story_title">La settimana del koala</string>
+    <string name="week_story_ready">La settimana del koala è pronta</string>
     <string name="week_story_ready_desc">Leggi i momenti belli degli ultimi sette giorni</string>
     <string name="week_story_dates">%1$s – %2$s</string>
     <string name="week_story_calm">Che settimana tranquilla! Ho camminato quasi senza salite.</string>

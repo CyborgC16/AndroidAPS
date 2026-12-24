@@ -27,11 +27,11 @@ import app.aaps.core.ui.compose.AppDisplayFontFamily
 import app.aaps.core.ui.compose.AppTextFontFamily
 import app.aaps.core.ui.compose.FilledColors
 import app.aaps.core.ui.compose.OverviewFills
-import app.aaps.ui.compose.overview.CatMood
+import app.aaps.ui.compose.overview.KoalaMood
 import app.aaps.ui.compose.overview.NARROW_ARROW
 import app.aaps.ui.compose.overview.NO_BG_TEXT
 import app.aaps.ui.compose.overview.SceneLayout
-import app.aaps.ui.compose.overview.drawStillCatScene
+import app.aaps.ui.compose.overview.drawStillKoalaScene
 import app.aaps.ui.compose.overview.drawTrendArrow
 import app.aaps.ui.compose.overview.toArcIndicator
 import app.aaps.ui.compose.overview.toFill
@@ -40,18 +40,18 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Draws the cat widget as one picture: the scene of the overview card, with the numbers on top.
+ * Draws the koala widget as one picture: the scene of the overview card, with the numbers on top.
  *
  * It is a picture because Glance has neither drawing nor the fonts of the app. All sizes below are in dp, and the
  * system font size does not change them, because the space of a widget does not grow with it.
  */
-internal class CatBitmapRenderer(context: Context) {
+internal class KoalaBitmapRenderer(context: Context) {
 
     private val fontResolver = createFontFamilyResolver(context)
     private val screenDensity = context.resources.displayMetrics.density
 
     /** @param state Null without any reading */
-    fun render(widthDp: Float, heightDp: Float, state: CatWidgetState?): Bitmap {
+    fun render(widthDp: Float, heightDp: Float, state: KoalaWidgetState?): Bitmap {
         val width = widthDp.coerceAtLeast(1f)
         val height = heightDp.coerceAtLeast(1f)
         // Android refuses a widget whose pictures are too large, so a very large widget gets a less sharp one
@@ -75,34 +75,34 @@ internal class CatBitmapRenderer(context: Context) {
         drawText(text, topLeft = Offset((size.width - text.size.width) / 2, (size.height - text.size.height) / 2))
     }
 
-    private fun DrawScope.drawReading(measurer: TextMeasurer, state: CatWidgetState, width: Float, height: Float) {
+    private fun DrawScope.drawReading(measurer: TextMeasurer, state: KoalaWidgetState, width: Float, height: Float) {
         val colors = if (state.isOutdated) OverviewFills.bgOld else state.range.toFill()
-        val mood = if (state.isOutdated) CatMood.ASLEEP else state.range.toMood()
-        // A tall and narrow widget has the cat below the numbers, all others have it beside them
+        val mood = if (state.isOutdated) KoalaMood.ASLEEP else state.range.toMood()
+        // A tall and narrow widget has the koala below the numbers, all others have it beside them
         val stacked = width < SIDE_BY_SIDE_WIDTH && height >= STACKED_HEIGHT
-        val unit = if (stacked) minOf((height - NUMBERS_HEIGHT) / STACKED_UNITS, width / CAT_WIDTH, MAX_UNIT) else min(height / SIDE_UNITS, MAX_UNIT)
+        val unit = if (stacked) minOf((height - NUMBERS_HEIGHT) / STACKED_UNITS, width / KOALA_WIDTH, MAX_UNIT) else min(height / SIDE_UNITS, MAX_UNIT)
         val numbers = Numbers(
             measurer = measurer,
             state = state,
             colors = colors,
             density = density,
             top = min(PADDING, height * TOP_SHARE),
-            width = if (stacked) width - 2 * PADDING else width - CAT_WIDTH * unit - PADDING,
+            width = if (stacked) width - 2 * PADDING else width - KOALA_WIDTH * unit - PADDING,
             height = if (stacked) NUMBERS_HEIGHT else height * NUMBERS_SHARE,
             maxValueSize = if (stacked) SMALL_VALUE else LARGE_VALUE
         )
 
-        // The line stays below the numbers, and the hill goes up only as far as the whole cat still fits
+        // The line stays below the numbers, and the branch goes up only as far as the whole koala still fits
         val lowestY = height / unit - GROUND
         val sceneTop = if (stacked) numbers.bottom / unit else 0f
-        val highestY = minOf(lowestY, max(sceneTop + CAT_HEIGHT, numbers.bottom / unit + GRASS_HEIGHT))
+        val highestY = minOf(lowestY, max(sceneTop + KOALA_HEIGHT, numbers.bottom / unit + LEAF_HEIGHT))
         val hasSun = !stacked || numbers.right < width - SUN_ROOM * unit
         val layout = SceneLayout(width = width / unit, highestY = highestY, lowestY = lowestY, hasSun = hasSun)
 
         drawRect(colors.container)
         // Each reading shows another moment of the walk. With an old one nothing moves.
         val time = if (state.isOutdated) 0f else (state.timestamp / MILLIS_PER_SECOND % TIME_CYCLE) * TIME_STEP
-        drawStillCatScene(layout, unit * density, state.curve, mood, colors, time)
+        drawStillKoalaScene(layout, unit * density, state.curve, mood, colors, time)
         with(numbers) { draw() }
     }
 
@@ -112,7 +112,7 @@ internal class CatBitmapRenderer(context: Context) {
      */
     private class Numbers(
         measurer: TextMeasurer,
-        state: CatWidgetState,
+        state: KoalaWidgetState,
         private val colors: FilledColors,
         private val density: Float,
         private val top: Float,
@@ -190,7 +190,7 @@ internal class CatBitmapRenderer(context: Context) {
         const val PADDING = 14f
         const val GAP = 6f
 
-        // From this width there is room for the cat beside the numbers
+        // From this width there is room for the koala beside the numbers
         const val SIDE_BY_SIDE_WIDTH = 240f
         const val STACKED_HEIGHT = 120f
         const val NUMBERS_HEIGHT = 76f
@@ -208,10 +208,10 @@ internal class CatBitmapRenderer(context: Context) {
         const val CHIP_PADDING = 7f
         const val CHIP_PADDING_VERTICAL = 2f
 
-        // In scene units: the cat with its tail, the ground below the lowest line, and the scene heights that the cat is scaled for
-        const val CAT_HEIGHT = 88f
-        const val CAT_WIDTH = 145f
-        const val GRASS_HEIGHT = 10f
+        // In scene units: the koala, the ground below the lowest line, and the scene heights that the koala is scaled for
+        const val KOALA_HEIGHT = 88f
+        const val KOALA_WIDTH = 145f
+        const val LEAF_HEIGHT = 10f
         const val SUN_ROOM = 48f
         const val GROUND = 14f
         const val STACKED_UNITS = 118f

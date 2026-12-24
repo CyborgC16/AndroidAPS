@@ -48,14 +48,14 @@ import app.aaps.core.ui.compose.LocalProfileUtil
 import app.aaps.core.ui.compose.OverviewFills
 import app.aaps.core.ui.compose.stringResource
 import app.aaps.ui.UiStrings
-import app.aaps.ui.compose.overview.CatMood
-import app.aaps.ui.compose.overview.CatPortrait
-import app.aaps.ui.compose.overview.CatScene
+import app.aaps.ui.compose.overview.KoalaMood
+import app.aaps.ui.compose.overview.KoalaPortrait
+import app.aaps.ui.compose.overview.KoalaScene
 import app.aaps.ui.compose.overview.SCENE_RATIO
 import app.aaps.ui.compose.overview.rememberSceneClock
 import kotlin.math.roundToInt
 
-/** The kitten tells how the last week went: the time in range, and the moments that went well. */
+/** The koala tells how the last week went: the time in range, and the moments that went well. */
 @Composable
 fun WeekStoryScreen(viewModel: WeekStoryViewModel, onNavigateBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -90,7 +90,7 @@ internal fun WeekStoryContent(state: WeekStoryUiState, onNavigateBack: () -> Uni
             when {
                 // Reading one week takes a moment only, so there is nothing to show meanwhile
                 state.loading -> Unit
-                story == null -> KittenSays(text = stringResource(UiStrings.week_story_not_enough), mood = CatMood.ASLEEP)
+                story == null -> KoalaSays(text = stringResource(UiStrings.week_story_not_enough), mood = KoalaMood.ASLEEP)
                 else          -> Story(story)
             }
         }
@@ -100,7 +100,7 @@ internal fun WeekStoryContent(state: WeekStoryUiState, onNavigateBack: () -> Uni
 @Composable
 private fun Story(story: WeekStory) {
     WeekCard(story)
-    KittenSays(
+    KoalaSays(
         text = stringResource(
             when (story.tone) {
                 WeekTone.CALM  -> UiStrings.week_story_calm
@@ -108,7 +108,7 @@ private fun Story(story: WeekStory) {
                 WeekTone.HARD  -> UiStrings.week_story_hard
             }
         ),
-        mood = CatMood.IN_RANGE
+        mood = KoalaMood.IN_RANGE
     )
     Text(
         text = stringResource(UiStrings.week_story_moments),
@@ -167,9 +167,9 @@ private fun WeekCard(story: WeekStory) {
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            CatScene(
+            KoalaScene(
                 curve = story.curve,
-                mood = CatMood.IN_RANGE,
+                mood = KoalaMood.IN_RANGE,
                 colors = colors,
                 seconds = { clock.value },
                 modifier = Modifier
@@ -181,10 +181,10 @@ private fun WeekCard(story: WeekStory) {
 }
 
 @Composable
-private fun KittenSays(text: String, mood: CatMood) {
-    val clock = rememberSceneClock(running = mood != CatMood.ASLEEP)
+private fun KoalaSays(text: String, mood: KoalaMood) {
+    val clock = rememberSceneClock(running = mood != KoalaMood.ASLEEP)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AapsSpacing.medium)) {
-        CatPortrait(mood = mood, seconds = { clock.value }, modifier = Modifier.size(AapsSpacing.catPortraitSize))
+        KoalaPortrait(mood = mood, seconds = { clock.value }, modifier = Modifier.size(AapsSpacing.koalaPortraitSize))
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.weight(1f)) {
             Text(text = text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(AapsSpacing.extraLarge))
         }
