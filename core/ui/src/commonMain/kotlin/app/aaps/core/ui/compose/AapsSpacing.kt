@@ -67,5 +67,4 @@ object AapsSpacing {
     val chipCornerRadius = 14.dp
     val chipHeight = 35.dp
     val chipIconSize = 24.dp
-    val chipProgressHeight = 3.dp
 }

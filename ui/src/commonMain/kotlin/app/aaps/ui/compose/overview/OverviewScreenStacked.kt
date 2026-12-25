@@ -1,10 +1,12 @@
 package app.aaps.ui.compose.overview
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,9 +15,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaps.core.data.model.ActiveSceneState
 import app.aaps.core.data.model.RM
@@ -27,6 +33,7 @@ import app.aaps.core.ui.compose.LocalConfig
 import app.aaps.core.ui.compose.navigation.NavigationRequest
 import app.aaps.core.ui.compose.preference.PreferenceSubScreenDef
 import app.aaps.ui.compose.main.TempTargetChipState
+import app.aaps.ui.compose.main.VersionOverlay
 import app.aaps.ui.compose.manageSheet.ManageViewModel
 import app.aaps.ui.compose.overview.aapsClient.AapsClientStatusCard
 import app.aaps.ui.compose.overview.chips.ChipsViewModel
@@ -52,6 +59,8 @@ fun OverviewScreenStacked(
     runningModeProgress: Float,
     runningModeSceneManaged: Boolean = false,
     tbrState: TbrState,
+    tbrText: String = "",
+    tbrProgress: Float = 0f,
     smbEnabled: Boolean,
     isSimpleMode: Boolean,
     graphViewModel: GraphViewModel,
@@ -75,6 +84,8 @@ fun OverviewScreenStacked(
     eatReminderBanner: @Composable () -> Unit = {},
     /** Height of the bars drawn over the content in preview mode (a short window, e.g. split screen); added to the end space. */
     overlaidBarsHeight: Dp = 0.dp,
+    /** Opens the menu while the top bar is hidden: then the menu button sits on the version line. Null while the full bar shows. */
+    onCompactMenuClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val config = LocalConfig.current
@@ -95,6 +106,19 @@ fun OverviewScreenStacked(
             .padding(paddingValues)
             .verticalScroll(rememberScrollState())
     ) {
+        // The version above the content, in its own line. While the top bar is hidden the menu button is on the
+        // left of this line. Its touch area reaches down over the card below, so the line is drawn on top.
+        Box(
+            modifier = Modifier
+                .zIndex(1f)
+                .fillMaxWidth()
+                .heightIn(min = if (onCompactMenuClick != null) MENU_LINE_MIN_HEIGHT else 0.dp)
+        ) {
+            VersionOverlay(modifier = Modifier.align(Alignment.CenterEnd))
+            if (onCompactMenuClick != null) {
+                CompactMenuButton(onClick = onCompactMenuClick, modifier = ZeroSizeInLine)
+            }
+        }
         ActiveSceneBanner(
             activeState = activeSceneState,
             expired = sceneExpired,
@@ -142,11 +166,27 @@ fun OverviewScreenStacked(
                     tempTargetReason = tempTargetReason,
                     tempTargetSceneManaged = tempTargetSceneManaged,
                     tbrState = tbrState,
+                    tbrText = tbrText,
+                    tbrProgress = tbrProgress,
                     onNavigate = onNavigate,
                     onTbrChipClick = onTbrChipClick,
                     commandsAllowed = commandsAllowed
                 )
             }
+        }
+
+        // On a client, the client status card comes before the status lights
+        if (config.AAPSCLIENT) {
+            val nsClientStatus by graphViewModel.nsClientStatusFlow.collectAsStateWithLifecycle()
+            val flavorTint = when {
+                config.AAPSCLIENT3 -> AapsTheme.generalColors.flavorClient3Tint
+                config.AAPSCLIENT2 -> AapsTheme.generalColors.flavorClient2Tint
+                else               -> AapsTheme.generalColors.flavorClient1Tint
+            }
+            AapsClientStatusCard(
+                statusData = nsClientStatus,
+                flavorTint = flavorTint
+            )
         }
 
         OverviewStatusSection(
@@ -163,22 +203,18 @@ fun OverviewScreenStacked(
             onExpandedChange = { statusExpanded = it }
         )
 
-        if (config.AAPSCLIENT) {
-            val nsClientStatus by graphViewModel.nsClientStatusFlow.collectAsStateWithLifecycle()
-            val flavorTint = when {
-                config.AAPSCLIENT3 -> AapsTheme.generalColors.flavorClient3Tint
-                config.AAPSCLIENT2 -> AapsTheme.generalColors.flavorClient2Tint
-                else               -> AapsTheme.generalColors.flavorClient1Tint
-            }
-            AapsClientStatusCard(
-                statusData = nsClientStatus,
-                flavorTint = flavorTint
-            )
-        }
-
         GraphsSection(
             graphViewModel = graphViewModel, isSimpleMode = isSimpleMode, iobText = iobUiState.text, cobText = cobUiState.text,
             overlaidBarsHeight = overlaidBarsHeight
         )
     }
 }
+
+/** The menu button takes no space in the version line, so its touch area does not make the line higher. */
+private val ZeroSizeInLine = Modifier.layout { measurable, _ ->
+    val placeable = measurable.measure(Constraints())
+    layout(0, 0) { placeable.place(0, 0) }
+}
+
+/** Height of the version line while the menu button is on it: the height of the icon, so it is not drawn over the BG card. */
+private val MENU_LINE_MIN_HEIGHT = 24.dp
